@@ -165,7 +165,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* ---------------- Emisora ---------------- */
 .radio { position: relative; margin-top: 10px; padding: 16px 14px 14px; border-radius: 22px;
   background: linear-gradient(180deg, #8a4b26, #5c2f14); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 8px 24px rgba(0, 0, 0, .5); border: 3px solid #c58b4b; }
-.antena { position: absolute; top: -34px; right: 34px; width: 6px; height: 40px; background: linear-gradient(90deg, #ddd, #888); transform: rotate(22deg); transform-origin: bottom; border-radius: 3px; }
+.antena { position: absolute; top: -34px; left: 34px; width: 6px; height: 40px; background: linear-gradient(90deg, #ddd, #888); transform: rotate(-22deg); transform-origin: bottom; border-radius: 3px; }
 .antena::after { content: ""; position: absolute; top: -8px; left: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--rojo); }
 .pantalla { background: #10240f; border-radius: 12px; padding: 10px 12px; color: #8dff8a; font-family: "Courier New", monospace; box-shadow: inset 0 0 18px rgba(0, 0, 0, .8); }
 .frecuencia { font-size: 12px; opacity: .85; }
