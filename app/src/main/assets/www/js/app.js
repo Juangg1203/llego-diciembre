@@ -3,8 +3,8 @@
 //  mensajes personalizados y experiencias extra.
 // ==========================================================
 import { Escena } from './escena.js';
-import { estadoTemporada, regaloDesbloqueado, cuentaRegresiva, fijarFechaSimulada, hayFechaSimulada, msDesdeBogota, partesBogota, TOTAL_BOLAS } from './fecha.js';
-import { estado, guardar, temporada, modoPrueba, marcarRegaloAbierto, marcarEscondido, restaurarPersonal, archivos, reducirFoto } from './estado.js';
+import { estadoTemporada, cuentaRegresiva, fijarFechaSimulada, hayFechaSimulada, msDesdeBogota, partesBogota, TOTAL_BOLAS } from './fecha.js';
+import { estado, guardar, temporada, modoPrueba, marcarEscondido, restaurarPersonal, archivos, reducirFoto } from './estado.js';
 import { MENSAJES_BOLAS, REGALOS, ESCONDIDOS, TOTAL_ESCONDIDOS, FRASES_MUNECO, CREDITOS, conNombre } from './textos.js';
 import { reproductor, efectos, desbloquearAudio } from './sonido.js';
 import { abrirEsfera, abrirChimenea, abrirLuces, abrirCampanas } from './extras.js';
@@ -103,7 +103,6 @@ function aplicarFecha(primeraVez = false) {
   }
   $('#btnCarta').classList.toggle('oculto', !(est.estrella && iniciado && t.estrellaVista));
   actualizarChips();
-  pintarAdviento();
 }
 
 function actualizarChips() {
@@ -176,7 +175,7 @@ function configurarToques() {
       efectos.magia(); escena.fuegos.explotar(escena.grupoEstrella.position.clone(), [0xffd700, 0xffffff], 120, 3.5, 1, 0.14);
       decir(N('¡Feliz Navidad, {nombre}!'));
     }
-    else if (r.tipo === 'regalo') { efectos.cascabeles(); abrirPanel('regalos'); }
+    else if (r.tipo === 'regalo') { abrirRegaloArbol(); }
     else if (r.tipo === 'escondido') encontrarEscondido(r.id);
   });
 }
@@ -193,36 +192,20 @@ function abrirPanel(nombre) {
   if (nombre === 'emisora') pintarEmisora();
   if (nombre === 'parati') pintarParati();
   if (nombre === 'mas') pintarMas();
-  if (nombre === 'regalos') pintarAdviento();
 }
 function cerrarPaneles() { abrirPanel('arbol'); }
 
-// ======================= CALENDARIO DE ADVIENTO =======================
-function pintarAdviento() {
-  const cont = $('#adviento'); if (!cont) return;
-  const abiertos = temporada(est.temporada).regalosAbiertos;
-  cont.innerHTML = '';
-  for (let n = 1; n <= 24; n++) {
-    const d = document.createElement('button');
-    const libre = regaloDesbloqueado(n, est), abierto = abiertos.includes(n);
-    d.className = 'puerta ' + (n === 24 ? 'especial ' : '') + (!libre ? 'bloqueada' : abierto ? 'abierta' : 'lista');
-    d.innerHTML = !libre ? `🔒<small>${n} dic</small>` : abierto ? `<span>${n}</span><small>✓ abierto</small>` : `<span>${n}</span>`;
-    d.onclick = () => {
-      if (!libre) { efectos.pop(); avisar(`Este regalo se abre el ${n} de diciembre 🔒`); return; }
-      abrirRegalo(n);
-    };
-    cont.appendChild(d);
-  }
-}
-
-async function abrirRegalo(n) {
-  const r = REGALOS[n - 1];
+// ======================= REGALOS DEBAJO DEL ÁRBOL =======================
+// Al tocar un regalo: se abre una caja 3D con una frase bonita y, si hay, una foto sorpresa.
+let ultimaFrase = -1;
+async function abrirRegaloArbol() {
   const modal = $('#cajaRegalo'), caja = $('#caja3d');
-  caja.className = 'caja' + (r.especial ? ' especial' : '');
+  if (modal.classList.contains('abierto')) return;
+  caja.className = 'caja' + (est.estrella ? ' especial' : '');
   modal.classList.remove('brillando'); modal.classList.add('abierto');
   modal.querySelector('.toca').style.visibility = 'visible';
   efectos.cascabeles();
-  const abrir = async () => {
+  modal.onclick = async () => {
     modal.onclick = null; modal.querySelector('.toca').style.visibility = 'hidden';
     caja.classList.add('agitando'); efectos.pop();
     await espera(900);
@@ -230,16 +213,13 @@ async function abrirRegalo(n) {
     efectos.magia(); if (escena) escena.confeti.lanzar(undefined, 60, 4);
     await espera(1300);
     modal.classList.remove('abierto');
-    marcarRegaloAbierto(est.temporada, n); pintarAdviento();
+    let i; do { i = (Math.random() * REGALOS.length) | 0; } while (i === ultimaFrase && REGALOS.length > 1);
+    ultimaFrase = i;
     const fotos = await archivos.listar('fotos');
     let fotoHtml = '';
-    if (fotos.length) { const f = fotos[(n - 1) % fotos.length]; fotoHtml = `<img class="foto" src="${URL.createObjectURL(f.blob)}" alt="Recuerdo">`; }
-    abrirModal(`<div class="emoji">${r.especial ? '🌟' : '🎁'}</div><h2>${esc(N(r.titulo))}</h2>
-      <p>${esc(N(r.mensaje))}</p>${fotoHtml}<p class="frase">“${esc(N(r.frase))}”</p>
-      ${r.especial ? '<div class="botones"><button class="btn-oro" id="mCarta">💌 Abrir la carta especial</button></div>' : ''}`);
-    if (r.especial) $('#mCarta').onclick = () => mostrarCarta();
+    if (fotos.length) { const f = fotos[(Math.random() * fotos.length) | 0]; fotoHtml = `<img class="foto" src="${URL.createObjectURL(f.blob)}" alt="Recuerdo">`; }
+    abrirModal(`<div class="emoji">🎁</div><h2>¡Un regalito para ti!</h2>${fotoHtml}<p class="frase">“${esc(N(REGALOS[i].frase))}”</p>`);
   };
-  modal.onclick = abrir;
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 

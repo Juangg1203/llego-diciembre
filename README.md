@@ -1,7 +1,7 @@
 # ¡Llegó Diciembre! 🎄
 
 App Android (APK) navideña 3D hecha como regalo. Árbol que se decora solo cada día de diciembre
-(hora de Colombia), estrella que se enciende el 24 a las 00:00, muñeco animado, calendario de adviento,
+(hora de Colombia), estrella que se enciende el 24 a las 00:00, muñeco animado,
 emisora, mensajes personalizados y más. Funciona sin internet.
 
 ## Descargar el APK

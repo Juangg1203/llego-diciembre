@@ -32,20 +32,10 @@
   <!-- ============ MENÚ INFERIOR ============ -->
   <nav id="menu" class="oculto">
     <button data-panel="arbol" class="activo"><i>🎄</i><span>Árbol</span></button>
-    <button data-panel="regalos"><i>🎁</i><span>Regalos</span></button>
     <button data-panel="emisora"><i>📻</i><span>Emisora</span></button>
     <button data-panel="parati"><i>💌</i><span>Para ti</span></button>
     <button data-panel="mas"><i>✨</i><span>Más</span></button>
   </nav>
-
-  <!-- ============ REGALOS (Calendario de Adviento) ============ -->
-  <section class="panel" id="panel-regalos">
-    <div class="hoja">
-      <header><h3>🎁 Calendario de Adviento</h3><button class="cerrar" aria-label="Cerrar">✕</button></header>
-      <p class="sub">Cada día de diciembre se abre un regalo nuevo. El del 24 es muy especial.</p>
-      <div id="adviento" class="adviento"></div>
-    </div>
-  </section>
 
   <!-- ============ EMISORA DE DICIEMBRE ============ -->
   <section class="panel" id="panel-emisora">
@@ -111,7 +101,7 @@
         </div>
       </form>
       <div id="vistaFotos" class="oculto">
-        <p class="sub">Las fotos aparecen de sorpresa en los regalos del calendario.</p>
+        <p class="sub">Las fotos aparecen de sorpresa al tocar los regalos que hay debajo del árbol.</p>
         <div id="galeria" class="galeria"></div>
         <div class="botones">
           <label class="btn-oro">📷 Agregar fotos<input type="file" id="inputFotos" accept="image/*" multiple hidden></label>
