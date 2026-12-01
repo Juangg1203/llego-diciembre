@@ -3,7 +3,7 @@
 //  - localStorage: progreso, mensajes personalizados, ajustes.
 //  - IndexedDB: fotos y canciones que se agregan desde el celular.
 // ==========================================================
-import { PERSONAL_POR_DEFECTO } from './textos.js';
+import { PERSONAL_POR_DEFECTO, CARTA_ANTERIOR } from './textos.js';
 
 const CLAVE = 'llego_diciembre_v1';
 
@@ -23,6 +23,8 @@ function cargar() {
     if (!crudo) return BASE();
     const d = JSON.parse(crudo);
     const b = BASE();
+    // Si quedó guardada la carta de ejemplo vieja, se usa la nueva.
+    if (d.personal && d.personal.carta === CARTA_ANTERIOR) delete d.personal.carta;
     return {
       ...b, ...d,
       personal: { ...b.personal, ...(d.personal || {}) },

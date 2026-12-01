@@ -228,7 +228,7 @@ function mostrarCarta() {
   const libre = est.estrella;
   if (!libre) { abrirModal(`<div class="emoji">🔒</div><h2>Carta del 24</h2><p>Esta carta se abre el 24 de diciembre, cuando se encienda la estrella.</p>`); return; }
   efectos.campana(1046, 0.3);
-  abrirModal(`<div class="carta">${parrafos(N(P().carta))}<p class="firma">Con cariño, ${esc(P().firma)}</p></div>`);
+  abrirModal(`<div class="carta">${parrafos(N(P().carta))}<p class="firma">Con cariño,<br>${esc(P().firmaCarta || P().firma)}</p></div>`);
 }
 
 // ======================= MODAL Y AVISOS =======================

@@ -17,13 +17,22 @@ export const PERSONAL_POR_DEFECTO = {
     'Ojalá esta temporada te llene de risas, de abrazos, de natilla con buñuelos y de todo lo bonito que mereces.',
   carta:
     'Querida {nombre}:\n\n' +
-    'Llegó la Nochebuena y con ella el momento que este arbolito estuvo esperando todo el mes. ' +
-    'Cada bolita que apareció fue un pedacito de cariño guardado para ti, y hoy, por fin, la estrella se encendió.\n\n' +
-    'Gracias por tu sonrisa, por tu paciencia, por las conversaciones largas y por las risas que salen sin avisar. ' +
-    'Gracias por hacer que las cosas sencillas se sientan especiales.\n\n' +
-    'Deseo que esta Navidad te abrace fuerte, que el año que viene te trate con ternura y que nunca te falten motivos para brillar, ' +
-    'igualito a esa estrella.\n\n' +
-    '¡Feliz Navidad!'
+    'Sé que este año ha sido bastante difícil para ti y que has tenido que enfrentar muchas cosas que quizás no han sido nada fáciles. ' +
+    'Por eso quería escribirte esto, no solo por Navidad, sino porque quiero que recuerdes lo especial que eres y que, a pesar de todas las dificultades ' +
+    'que puedas estar pasando, sigues luchando por tus sueños y por todas esas cosas que quieres lograr.\n\n' +
+    'Sé que a veces puede ser complicado y que quizás hay días en los que todo parece un poquito más difícil, pero quiero que nunca dejes de creer en ti. ' +
+    'Poco a poco vas a ir logrando muchas de esas cosas que tanto deseas, y aunque no todo suceda de la manera que esperas o tan rápido como quisieras, ' +
+    'estoy seguro de que vas a salir adelante. No te rindas con todo eso que quieres para tu vida, porque sé que puedes lograrlo.\n\n' +
+    'También quiero darte las gracias por este poquito de tiempo en el que he podido conocerte. La verdad, has sido una muy buena amiga ' +
+    'y me alegra haber podido compartir contigo, escucharte y conocer un poquito más de ti. Espero que podamos seguir compartiendo muchos momentos, ' +
+    'que sigas contando conmigo cuando necesites hablar, desahogarte o simplemente distraerte un rato. A veces no sé qué decir, jajaja, ' +
+    'pero al menos intentaré escucharte.\n\n' +
+    'Espero de corazón que esta Navidad te traiga mucha tranquilidad, alegría y momentos bonitos, y que el próximo año venga con muchas cositas buenas ' +
+    'para ti, con nuevas oportunidades, sueños cumplidos y razones para sonreír. Te mereces que también te pasen cosas bonitas.\n\n' +
+    'Y bueno, no podía terminar esta carta sin desearte que comas buñuelos hasta engordar jajajajaja. No sé dónde estarás cuando leas esto, ' +
+    'pero espero que te estés comiendo uno, o varios, porque tampoco hay que desperdiciar la Navidad. 😂\n\n' +
+    '¡Feliz Navidad, {nombre}! ❤️',
+  firmaCarta: 'Tu amigo, el Monito jajaja.'
 };
 
 // ---------- Un mensaje por cada bola (1 al 25) ----------
@@ -115,3 +124,14 @@ export const CREDITOS = [
 export function conNombre(texto, nombre) {
   return String(texto || '').replaceAll('{nombre}', nombre || '');
 }
+
+// Carta de ejemplo de la versión anterior (para reemplazarla automáticamente si quedó guardada)
+export const CARTA_ANTERIOR =
+    'Querida {nombre}:\n\n' +
+    'Llegó la Nochebuena y con ella el momento que este arbolito estuvo esperando todo el mes. ' +
+    'Cada bolita que apareció fue un pedacito de cariño guardado para ti, y hoy, por fin, la estrella se encendió.\n\n' +
+    'Gracias por tu sonrisa, por tu paciencia, por las conversaciones largas y por las risas que salen sin avisar. ' +
+    'Gracias por hacer que las cosas sencillas se sientan especiales.\n\n' +
+    'Deseo que esta Navidad te abrace fuerte, que el año que viene te trate con ternura y que nunca te falten motivos para brillar, ' +
+    'igualito a esa estrella.\n\n' +
+    '¡Feliz Navidad!';
