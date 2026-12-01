@@ -1,0 +1,117 @@
+// ==========================================================
+//  textos.js — TODOS los mensajes de la app.
+//  Aquí puedes cambiar cualquier texto. {nombre} se reemplaza
+//  automáticamente por el nombre guardado en "Un regalo para ti".
+// ==========================================================
+
+// ---------- Mensajes personalizables (valores por defecto) ----------
+// (Se pueden cambiar también desde la app: sección "Para ti" → Editar)
+export const PERSONAL_POR_DEFECTO = {
+  nombre: 'Alejita',
+  firma: 'Duban',
+  bienvenida:
+    '¡Bienvenida a tu diciembre, {nombre}! Este arbolito es tuyo: cada día de diciembre se va a llenar de una bolita nueva, ' +
+    'hasta que la noche del 24 se encienda la estrella. Ábrelo cuando quieras, que aquí siempre hay algo bonito esperándote.',
+  dedicatoria:
+    'Para ti, {nombre}, que haces que cualquier día se sienta como diciembre. ' +
+    'Ojalá esta temporada te llene de risas, de abrazos, de natilla con buñuelos y de todo lo bonito que mereces.',
+  carta:
+    'Querida {nombre}:\n\n' +
+    'Llegó la Nochebuena y con ella el momento que este arbolito estuvo esperando todo el mes. ' +
+    'Cada bolita que apareció fue un pedacito de cariño guardado para ti, y hoy, por fin, la estrella se encendió.\n\n' +
+    'Gracias por tu sonrisa, por tu paciencia, por las conversaciones largas y por las risas que salen sin avisar. ' +
+    'Gracias por hacer que las cosas sencillas se sientan especiales.\n\n' +
+    'Deseo que esta Navidad te abrace fuerte, que el año que viene te trate con ternura y que nunca te falten motivos para brillar, ' +
+    'igualito a esa estrella.\n\n' +
+    '¡Feliz Navidad!'
+};
+
+// ---------- Un mensaje por cada bola (1 al 25) ----------
+export const MENSAJES_BOLAS = [
+  '¡Llegó diciembre, {nombre}! Esta es la primera bolita. Que empiece la fiesta.',
+  'Dos bolitas ya: una por tu sonrisa y otra por tu forma de ver la vida.',
+  'Que este mes te sobren los abrazos y te falten las preocupaciones.',
+  'Dicen que diciembre huele a natilla y buñuelo. Yo digo que huele a ti.',
+  'Hoy el arbolito brilla un poquito más, igual que tú cada día.',
+  'Que la alegría de diciembre se te quede pegada todo el año.',
+  '¡Noche de velitas! Que cada luz que se prenda hoy sea un deseo cumplido para ti.',
+  'Gracias por existir y por hacer que todo se sienta más bonito.',
+  'Esta bolita guarda un abrazo de esos largos. Tómalo cuando lo necesites.',
+  'Diez días de diciembre y diez razones para sonreír. La primera eres tú.',
+  'Eres de esas personas que hacen que el frío se sienta tibiecito.',
+  'Hoy te deseo un día tranquilo, con café calientito y buena música.',
+  'Que nunca te falte alguien que te recuerde lo valiosa que eres.',
+  'Esta bolita es dorada porque tu corazón también lo es.',
+  'Mitad de diciembre y el arbolito ya se ve precioso. Como tú.',
+  '¡Arrancan las novenas! Que en cada una haya buñuelos, villancicos y mucha risa.',
+  'Ojalá hoy te pase algo tan bonito como tú.',
+  'Que el niño Dios te traiga todo lo que pediste… y un poquito más.',
+  'Cada luz de este árbol se prendió pensando en ti.',
+  'Veinte bolitas. Veinte motivos para decirte gracias.',
+  'Que tus sueños de este año se cumplan uno por uno, como estas bolitas.',
+  'Ya casi, ya casi… la estrella está a punto de aparecer.',
+  'Mañana es Nochebuena. Esta noche el árbol respira emocionado.',
+  '¡Nochebuena! La estrella se encendió para ti. ¡Feliz Navidad, {nombre}!',
+  '¡Feliz Navidad! El árbol está completo y tú lo hiciste brillar todo el mes.'
+];
+
+// ---------- Regalos diarios del calendario de adviento (1 al 24) ----------
+export const REGALOS = [
+  { titulo: 'Bienvenida a diciembre', mensaje: 'Hoy empieza la cuenta regresiva más bonita del año, y empieza contigo.', frase: 'Las cosas bonitas empiezan con un "llegó diciembre".' },
+  { titulo: 'Un cupón de abrazo', mensaje: 'Este regalo vale por un abrazo apretado. No tiene fecha de vencimiento.', frase: 'Un abrazo dice lo que a veces no caben las palabras.' },
+  { titulo: 'Playlist de diciembre', mensaje: 'Pon tu canción favorita y bailala como si nadie te viera. Ve a la Emisora y dale play.', frase: 'Diciembre sin música no es diciembre.' },
+  { titulo: 'Receta de felicidad', mensaje: 'Una taza de chocolate, una cobija, una buena serie y cero afanes.', frase: 'La felicidad también se cocina a fuego lento.' },
+  { titulo: 'Un deseo', mensaje: 'Cierra los ojos y pide un deseo. Este arbolito lo guarda en secreto.', frase: 'Los deseos dichos con el corazón siempre encuentran camino.' },
+  { titulo: 'Recuerdo bonito', mensaje: 'Hoy piensa en un momento que te hizo reír muchísimo este año. Guárdalo aquí.', frase: 'Los mejores recuerdos son los que nos hacen sonreír solos.' },
+  { titulo: 'Noche de velitas', mensaje: '¡Hoy se prenden las velitas! Prende una por ti y pide algo grande.', frase: 'Una velita encendida es una esperanza que no se apaga.' },
+  { titulo: 'Día de la Inmaculada', mensaje: 'Que hoy tu casa se llene de luces, faroles y gente bonita.', frase: 'Donde hay luz, hay hogar.' },
+  { titulo: 'Para un día gris', mensaje: 'Si algún día te sientes triste, abre este regalo otra vez: aquí hay alguien que cree en ti.', frase: 'Hasta el cielo más nublado guarda un arcoíris.' },
+  { titulo: 'Diez de diez', mensaje: 'Calificación de hoy: 10/10 en ser maravillosa.', frase: 'No cambies nunca tu manera de brillar.' },
+  { titulo: 'Aguinaldo: pajita en boca', mensaje: 'Juego de aguinaldo: si hoy alguien te pregunta algo, contesta con pajita en boca. ¿Aguantas?', frase: 'Diciembre es para jugar como cuando éramos niños.' },
+  { titulo: 'Una pausa', mensaje: 'Regálate cinco minutos de silencio, respira profundo y mira las luces del árbol.', frase: 'Descansar también es avanzar.' },
+  { titulo: 'Tres razones', mensaje: 'Eres valiente, eres dulce y eres única. Esas son tres, pero hay muchas más.', frase: 'Quien te conoce, te quiere.' },
+  { titulo: 'Un girasol', mensaje: 'Hoy te regalo un girasol imaginario para que siempre mires hacia la luz.', frase: 'Sé como el girasol: busca el sol aunque el día esté nublado.' },
+  { titulo: 'Mitad del camino', mensaje: '¡Llevamos 15 días! El árbol ya está lleno de colores. Mira cuántas bolitas tienes.', frase: 'Paso a paso también se llega lejos.' },
+  { titulo: 'Primera novena', mensaje: 'Hoy arrancan las novenas. Que no falte la natilla, el buñuelo ni el "ven, ven, ven".', frase: 'Las tradiciones son abrazos que nos dejaron los abuelos.' },
+  { titulo: 'Aguinaldo: dar y no recibir', mensaje: 'Juego de hoy: dale algo a alguien sin que se dé cuenta. Si lo recibe, ¡gana él!', frase: 'Dar alegra el doble.' },
+  { titulo: 'Un mensaje del futuro', mensaje: 'Tu yo del próximo año te manda decir: "gracias por no rendirte".', frase: 'Lo mejor está por venir.' },
+  { titulo: 'Mimos', mensaje: 'Este regalo incluye: un cumplido sincero, una sonrisa y un "qué linda eres".', frase: 'Las palabras bonitas también abrigan.' },
+  { titulo: 'Cuenta de estrellas', mensaje: 'Hoy mira al cielo y cuenta tres estrellas. Una es tuya, otra es mía y la tercera es para un sueño.', frase: 'Hay estrellas que solo brillan cuando alguien las mira.' },
+  { titulo: 'Baile parrandero', mensaje: 'Hoy toca bailar aunque sea un pasito en la cocina. Prohibido quedarse quieta.', frase: 'El que baila en diciembre espanta las penas de enero.' },
+  { titulo: 'Casi, casi', mensaje: 'Faltan dos días. El arbolito ya tiene casi todas sus bolitas y se le nota la emoción.', frase: 'La espera también es parte del regalo.' },
+  { titulo: 'Víspera', mensaje: 'Mañana es Nochebuena. Prepara el corazón para la estrella.', frase: 'Las noches mágicas se esperan con ilusión.' },
+  { titulo: '¡Nochebuena!', mensaje: 'Hoy es el gran día. Abre tu carta especial: fue escrita solo para ti.', frase: 'Feliz Navidad. Que la estrella de hoy te acompañe todo el año.', especial: true }
+];
+
+// ---------- Mensajes de los regalos escondidos ----------
+export const ESCONDIDOS = {
+  escena: '¡Encontraste un regalito escondido detrás del árbol! Premio: una sonrisa garantizada hoy.',
+  esfera: '¡Dentro de la casita de la esfera había un secreto! Aquí siempre es Navidad para ti.',
+  chimenea: '¡En la media de la chimenea había un dulce imaginario! Sabor a cariño.',
+  luces: '¡Encontraste el bombillo mágico! Tienes un deseo extra este diciembre.',
+  emisora: '¡Sintonizaste la frecuencia secreta! 24.12 FM: la emisora de los que se quieren.'
+};
+export const TOTAL_ESCONDIDOS = Object.keys(ESCONDIDOS).length;
+
+// ---------- Frases del muñeco ----------
+export const FRASES_MUNECO = {
+  saludar: ['¡Hola, {nombre}!', '¡Holaaa!', '¡Llegó diciembre!'],
+  reir: ['¡Jajaja!', '¡Jijiji!', '¡Qué risa!'],
+  tropezar: ['¡Uy!', '¡Ay, mi pie!', '¡Se me fue!'],
+  celebrar: ['¡Fiesta!', '¡Wiii!', '¡Feliz Navidad!'],
+  lanzar: ['¡Un regalo para ti!', '¡Atrápalo!'],
+  bailar: ['¡A bailar parranda!', '¡Ese pasito!'],
+  saltar: ['¡Hop!', '¡Boing!']
+};
+
+// ---------- Créditos ----------
+export const CREDITOS = [
+  '"Jingle Bells (Calm)" — Kevin MacLeod (incompetech.com). Licencia Creative Commons: By Attribution 4.0.',
+  '"Wintery Loop" — publicada en OpenGameArt.org, dominio público (CC0).',
+  'Villancicos tradicionales de dominio público, interpretados por la app.',
+  'Gráficos 3D con three.js (licencia MIT).'
+];
+
+export function conNombre(texto, nombre) {
+  return String(texto || '').replaceAll('{nombre}', nombre || '');
+}

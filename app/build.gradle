@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.duban.llegodiciembre'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.duban.llegodiciembre'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // Firma fija: así cada APK nuevo se puede instalar ENCIMA del anterior sin perder el progreso
+    signingConfigs {
+        regalo {
+            storeFile file('regalo.keystore')
+            storePassword 'navidad2026'
+            keyAlias 'regalo'
+            keyPassword 'navidad2026'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.regalo
+        }
+        debug {
+            signingConfig signingConfigs.regalo
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

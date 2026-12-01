@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1236">
+  <title>¡Llegó Diciembre!</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+  <canvas id="lienzo"></canvas>
+  <div id="oscuro"></div>
+  <div id="globo" class="globo"></div>
+
+  <!-- ============ PANTALLA DE INICIO ============ -->
+  <section id="intro">
+    <h1 class="titulo" id="tituloIntro" aria-label="¡LLEGÓ DICIEMBRE!"></h1>
+    <p class="para">Un regalo para <b class="nombre"></b></p>
+    <div class="cuenta" id="cuentaIntro"></div>
+    <button id="btnComenzar" class="btn-grande">¡COMENZAR LA FIESTA!</button>
+    <p class="pista">Toca las bolitas, los regalos y a Chispita 🎄</p>
+  </section>
+
+  <!-- ============ ENCABEZADO ============ -->
+  <header id="hud" class="oculto">
+    <h2 id="tituloHud">¡LLEGÓ DICIEMBRE!</h2>
+    <div class="chips"><span id="chipDia"></span><span id="chipCuenta"></span></div>
+  </header>
+  <button id="btnCarta" class="flotante oculto">💌 Tu carta del 24</button>
+
+  <!-- ============ MENÚ INFERIOR ============ -->
+  <nav id="menu" class="oculto">
+    <button data-panel="arbol" class="activo"><i>🎄</i><span>Árbol</span></button>
+    <button data-panel="regalos"><i>🎁</i><span>Regalos</span></button>
+    <button data-panel="emisora"><i>📻</i><span>Emisora</span></button>
+    <button data-panel="parati"><i>💌</i><span>Para ti</span></button>
+    <button data-panel="mas"><i>✨</i><span>Más</span></button>
+  </nav>
+
+  <!-- ============ REGALOS (Calendario de Adviento) ============ -->
+  <section class="panel" id="panel-regalos">
+    <div class="hoja">
+      <header><h3>🎁 Calendario de Adviento</h3><button class="cerrar" aria-label="Cerrar">✕</button></header>
+      <p class="sub">Cada día de diciembre se abre un regalo nuevo. El del 24 es muy especial.</p>
+      <div id="adviento" class="adviento"></div>
+    </div>
+  </section>
+
+  <!-- ============ EMISORA DE DICIEMBRE ============ -->
+  <section class="panel" id="panel-emisora">
+    <div class="hoja">
+      <header><h3>📻 Emisora de Diciembre</h3><button class="cerrar" aria-label="Cerrar">✕</button></header>
+      <div class="radio">
+        <div class="antena" id="antena"></div>
+        <div class="pantalla">
+          <div class="frecuencia">24.12 FM · EN VIVO <span class="punto"></span></div>
+          <div class="marquesina"><span id="tituloCancion">—</span></div>
+          <div class="artista" id="artistaCancion"></div>
+          <div class="ecualizador" id="ecualizador"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="controles">
+          <button id="btnAnterior" aria-label="Anterior">⏮</button>
+          <button id="btnPlay" class="play" aria-label="Reproducir">▶</button>
+          <button id="btnSiguiente" aria-label="Siguiente">⏭</button>
+        </div>
+        <label class="vol">🔈 <input type="range" id="volumen" min="0" max="1" step="0.01"> 🔊</label>
+      </div>
+      <div class="efectos">
+        <button data-efecto="campana">🔔 Campana</button>
+        <button data-efecto="cascabeles">🛷 Cascabeles</button>
+        <button data-efecto="campanitas">🎐 Campanitas</button>
+      </div>
+      <h4>Canciones</h4>
+      <ul id="listaCanciones" class="lista"></ul>
+      <label class="btn-sec">➕ Agregar canciones del celular
+        <input type="file" id="inputCanciones" accept="audio/*" multiple hidden>
+      </label>
+      <p class="nota">Aquí puedes agregar tus canciones de Pastor López, cumbia o parranda que tengas guardadas en el celular.</p>
+    </div>
+  </section>
+
+  <!-- ============ UN REGALO PARA TI ============ -->
+  <section class="panel" id="panel-parati">
+    <div class="hoja">
+      <header><h3>💌 Un regalo para ti</h3><button class="cerrar" aria-label="Cerrar">✕</button></header>
+      <div id="vistaParati">
+        <div class="pergamino">
+          <h4>Para <span class="nombre"></span></h4>
+          <p id="txtBienvenida"></p>
+          <hr>
+          <p id="txtDedicatoria"></p>
+        </div>
+        <div class="botones">
+          <button id="btnLeerCarta" class="btn-oro">💌 Carta del 24 de diciembre</button>
+          <button id="btnFotos" class="btn-sec">📷 Fotos y recuerdos</button>
+          <button id="btnEditar" class="btn-sec">✏️ Editar mensajes</button>
+        </div>
+      </div>
+      <form id="formEditar" class="oculto">
+        <label>Nombre<input name="nombre" maxlength="40"></label>
+        <label>Firma (quién lo regala)<input name="firma" maxlength="40"></label>
+        <label>Mensaje de bienvenida<textarea name="bienvenida" rows="4"></textarea></label>
+        <label>Dedicatoria navideña<textarea name="dedicatoria" rows="4"></textarea></label>
+        <label>Carta especial del 24 de diciembre<textarea name="carta" rows="9"></textarea></label>
+        <p class="nota">Escribe {nombre} donde quieras que aparezca el nombre.</p>
+        <div class="botones">
+          <button type="submit" class="btn-oro">Guardar</button>
+          <button type="button" id="btnCancelarEdicion" class="btn-sec">Cancelar</button>
+          <button type="button" id="btnRestaurar" class="btn-sec">Volver a los mensajes originales</button>
+        </div>
+      </form>
+      <div id="vistaFotos" class="oculto">
+        <p class="sub">Las fotos aparecen de sorpresa en los regalos del calendario.</p>
+        <div id="galeria" class="galeria"></div>
+        <div class="botones">
+          <label class="btn-oro">📷 Agregar fotos<input type="file" id="inputFotos" accept="image/*" multiple hidden></label>
+          <button type="button" id="btnVolverFotos" class="btn-sec">Volver</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MÁS EXPERIENCIAS ============ -->
+  <section class="panel" id="panel-mas">
+    <div class="hoja">
+      <header><h3>✨ Más magia navideña</h3><button class="cerrar" aria-label="Cerrar">✕</button></header>
+      <div class="tarjetas">
+        <button data-exp="esfera"><i>🔮</i>Esfera de nieve</button>
+        <button data-exp="chimenea"><i>🔥</i>Chimenea</button>
+        <button data-exp="luces"><i>💡</i>Luces navideñas</button>
+        <button data-exp="campanas"><i>🔔</i>Campanas</button>
+        <button data-accion="fuegos"><i>🎆</i>Fuegos artificiales</button>
+        <button data-accion="fugaz"><i>🌠</i>Estrella fugaz</button>
+        <button data-accion="confeti"><i>🎊</i>Confeti</button>
+        <button data-accion="nevada"><i>❄️</i>Nevada fuerte</button>
+        <button data-accion="escondidos"><i>🔎</i>Regalos escondidos <b id="contEscondidos"></b></button>
+        <button data-accion="calidad"><i>🔋</i>Calidad: <b id="txtCalidad"></b></button>
+        <button data-accion="creditos"><i>📜</i>Créditos</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VENTANAS ============ -->
+  <div id="modal" class="modal"><div class="tarjeta"><button class="cerrar" aria-label="Cerrar">✕</button><div id="modalContenido"></div></div></div>
+
+  <div id="cajaRegalo" class="modal regalo3d">
+    <div class="escenario">
+      <div class="rayos"></div>
+      <div class="caja" id="caja3d">
+        <div class="cara frente"></div><div class="cara atras"></div><div class="cara izq"></div><div class="cara der"></div><div class="cara fondo"></div>
+        <div class="tapa"><div class="cara frente"></div><div class="cara atras"></div><div class="cara izq"></div><div class="cara der"></div><div class="cara arriba"></div><div class="mono"></div></div>
+      </div>
+    </div>
+    <p class="toca">Toca la caja para abrirla</p>
+  </div>
+
+  <section id="exp" class="exp"><button class="cerrar" aria-label="Cerrar">✕</button><div id="expContenido"></div></section>
+  <div id="toast"></div>
+
+  <script type="module" src="js/app.js"></script>
+  <script>
+    // Si algo falla al cargar, mostrar un aviso en vez de una pantalla negra
+    window.addEventListener('error', function (e) {
+      if (window.__appLista) return;
+      var d = document.getElementById('toast');
+      if (d) { d.textContent = 'Error al cargar: ' + (e.message || ''); d.className = 'ver'; }
+    });
+  </script>
+</body>
+</html>

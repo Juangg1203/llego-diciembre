@@ -1,0 +1,52 @@
+# Compila el APK automáticamente cada vez que se sube un cambio.
+# El APK queda en: pestaña "Releases" del repositorio.
+name: Compilar APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compilar
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Renombrar APK
+        run: cp app/build/outputs/apk/release/app-release.apk LlegoDiciembre.apk
+
+      - name: Guardar como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: LlegoDiciembre-APK
+          path: LlegoDiciembre.apk
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: ¡Llegó Diciembre! v1.${{ github.run_number }}
+          body: |
+            Descarga **LlegoDiciembre.apk** desde el celular e instálalo.
+            Si ya tenías una versión anterior, se instala encima sin perder el progreso.
+          files: LlegoDiciembre.apk
+          make_latest: true
