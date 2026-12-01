@@ -137,6 +137,8 @@ function crearCampanitas() {
 const PISTAS_BASE = [
   { id: 'suave2', titulo: 'Invierno suavecito', artista: 'Wintery Loop · dominio público', tipo: 'archivo', src: 'music/suave2.ogg', repetir: 3 },
   { id: 'suave1', titulo: 'Jingle Bells (versión calma)', artista: 'Kevin MacLeod · incompetech.com', tipo: 'archivo', src: 'music/suave1.ogg' },
+  { id: 'traicionera', titulo: 'Traicionera', artista: 'Pastor López', tipo: 'archivo', src: 'music/traicionera.ogg' },
+  { id: 'hijoausente', titulo: 'El hijo ausente', artista: 'Pastor López', tipo: 'archivo', src: 'music/hijo_ausente.ogg' },
   { id: 'noche', titulo: 'Noche de paz', artista: 'Cajita musical de la app', tipo: 'synth', crear: () => crearSecuencia(NOCHE_DE_PAZ) },
   { id: 'jingle', titulo: 'Jingle Bells', artista: 'Campanitas de la app', tipo: 'synth', crear: () => crearSecuencia(JINGLE_BELLS) },
   { id: 'campanitas', titulo: 'Campanitas del arbolito', artista: 'Composición de la app', tipo: 'synth', crear: crearCampanitas }
