@@ -102,6 +102,9 @@ export class Escena {
     this.crearEstrella();
     this.crearRegalos();
     this.crearEscondido();
+    this.cam = { az: 0, el: 0, zoom: 1, azObj: 0, elObj: 0, zoomObj: 1, quieto: 0 };
+    this.crearTrineo();
+    this.crearVelitasDeco();
 
     this.nieve = new Nieve(this.escena, this.calidad === 'alta' ? 900 : 450);
     this.fugaces = new Fugaces(this.escena);
@@ -317,6 +320,120 @@ export class Escena {
     this.regalosVolando.push({ g, desde: desde.clone(), destino, t: 0, vida: 3.2 });
   }
 
+
+  // ---------------- Papá Noel y su trineo ----------------
+  crearTrineo() {
+    const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.5, metalness: o.m ?? 0, emissive: o.e ?? 0, emissiveIntensity: o.ei ?? 1 });
+    const g = new THREE.Group(); const oro = M(0xffd166, { m: 1, r: 0.25 }), rojo = M(0xc1121f, { r: 0.4 });
+    // trineo (perfil curvo extruido)
+    const f = new THREE.Shape(); f.moveTo(-1, 0); f.lineTo(0.7, 0); f.quadraticCurveTo(1.15, 0.05, 1.1, 0.75); f.lineTo(0.85, 0.7); f.lineTo(0.75, 0.35); f.lineTo(-0.6, 0.35); f.lineTo(-0.75, 0.95); f.lineTo(-1.05, 0.95); f.closePath();
+    const cuerpo = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.8, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }), rojo);
+    cuerpo.position.set(0, 0.25, -0.4); g.add(cuerpo);
+    [-0.42, 0.42].forEach(z => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.05, 0.06), oro); p.position.set(0.05, 0.02, z); g.add(p);
+      const punta = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 6, 12, Math.PI), oro); punta.position.set(1.2, 0.24, z); punta.rotation.z = -Math.PI / 2; g.add(punta);
+      [-0.6, 0.5].forEach(x => { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.25, 0.05), oro); s.position.set(x, 0.14, z); g.add(s); });
+    });
+    // Papá Noel
+    const noel = new THREE.Group(); noel.position.set(-0.2, 0.6, 0); g.add(noel);
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12), rojo); torso.scale.set(1, 1.1, 1); torso.position.y = 0.25; noel.add(torso);
+    const cint = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.05, 6, 20), M(0x222222)); cint.rotation.x = Math.PI / 2; cint.position.y = 0.15; noel.add(cint);
+    const cara = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), M(0xf1c7a0, { r: 0.7 })); cara.position.y = 0.78; noel.add(cara);
+    const barba = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), M(0xffffff, { r: 1 })); barba.scale.set(1, 1.1, 0.8); barba.position.set(0.08, 0.64, 0); noel.add(barba);
+    const gorro = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.45, 14), rojo); gorro.position.set(-0.05, 1.08, 0); gorro.rotation.z = 0.5; noel.add(gorro);
+    const borde = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.05, 6, 16), M(0xffffff, { r: 1 })); borde.rotation.x = Math.PI / 2; borde.position.y = 0.9; noel.add(borde);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0xffffff)); pom.position.set(-0.27, 1.25, 0); noel.add(pom);
+    this.brazoNoel = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.35, 4, 8), rojo); this.brazoNoel.position.set(0.15, 0.55, 0.35); noel.add(this.brazoNoel);
+    // costal con regalos
+    const costal = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), M(0x7a4a24, { r: 0.9 })); costal.scale.set(1, 1.15, 1); costal.position.set(-0.75, 0.9, 0); g.add(costal);
+    [[0xd62839, -0.65, 1.35, 0.1], [0x1b7f3b, -0.9, 1.3, -0.12], [0x1e5bd8, -0.75, 1.5, -0.02]].forEach(([c, x, y, z]) => { const r = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), M(c)); r.position.set(x, y, z); r.rotation.set(0.3, 0.5, 0.2); g.add(r); });
+    // renos
+    this.renos = [];
+    const cafe = M(0x8a5a32, { r: 0.8 }), oscuro = M(0x4a2e18);
+    for (let i = 0; i < 4; i++) {
+      const r = new THREE.Group(); r.position.set(2.0 + Math.floor(i / 2) * 1.25, 0.65, i % 2 ? 0.38 : -0.38); g.add(r);
+      const cu = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.5, 4, 10), cafe); cu.rotation.z = Math.PI / 2; r.add(cu);
+      const cue = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.35, 8), cafe); cue.position.set(0.38, 0.2, 0); cue.rotation.z = -0.7; r.add(cue);
+      const cab = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), cafe); cab.scale.set(1.4, 1, 1); cab.position.set(0.55, 0.36, 0); r.add(cab);
+      const nariz = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), i === 3 ? M(0xff2020, { e: 0xff0000, ei: 2.5 }) : oscuro); nariz.position.set(0.72, 0.34, 0); r.add(nariz);
+      [-1, 1].forEach(sz => { const cu2 = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.3, 4), oscuro); cu2.position.set(0.5, 0.58, sz * 0.07); cu2.rotation.set(sz * 0.4, 0, -0.3); r.add(cu2); });
+      const patas = [];
+      [[-0.25, -0.1], [-0.25, 0.1], [0.25, -0.1], [0.25, 0.1]].forEach(([x, z]) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 5), oscuro); p.geometry.translate(0, -0.21, 0); p.position.set(x, -0.05, z); r.add(p); patas.push(p); });
+      r.userData.patas = patas; this.renos.push(r);
+    }
+    // riendas
+    const riendas = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.1, 1.15, 0.2), new THREE.Vector3(2.6, 1.0, 0)]), new THREE.LineBasicMaterial({ color: 0xffd166 }));
+    g.add(riendas);
+    g.traverse(o => o.userData.trineo = true);
+    g.scale.setScalar(0.75); g.visible = false;
+    this.escena.add(g); this.trineo = g;
+    // estela de estrellitas
+    const n = 260; this.estela = { pos: new Float32Array(n * 3), vida: new Float32Array(n), k: 0, n };
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(this.estela.pos, 3));
+    for (let i = 0; i < n; i++) this.estela.pos[i * 3 + 1] = -999;
+    this.estela.pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: TEX_PUNTO, color: 0xffe9a8, size: 0.22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.estela.pts.frustumCulled = false; this.escena.add(this.estela.pts);
+    this.vuelo = null;
+  }
+  lanzarTrineo() {
+    if (this.vuelo) return false;
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    this.vuelo = { t: 0, dur: 11, dir, y: 8.2 + Math.random() * 1.5, z: -7 - Math.random() * 4 };
+    this.trineo.visible = true; this.trineo.rotation.y = dir > 0 ? 0 : Math.PI;
+    return true;
+  }
+  actualizarTrineo(dt, t) {
+    const e = this.estela;
+    for (let i = 0; i < e.n; i++) { if (e.vida[i] > 0) { e.vida[i] -= dt; e.pos[i * 3 + 1] -= dt * 0.4; if (e.vida[i] <= 0) e.pos[i * 3 + 1] = -999; } }
+    e.pts.geometry.attributes.position.needsUpdate = true;
+    if (!this.vuelo) return;
+    const v = this.vuelo; v.t += dt;
+    const x = v.t / v.dur;
+    if (x >= 1) { this.vuelo = null; this.trineo.visible = false; return; }
+    const px = (x - 0.5) * 60 * v.dir;
+    this.trineo.position.set(px, v.y + Math.sin(t * 2) * 0.35, v.z);
+    this.trineo.rotation.z = Math.cos(t * 2) * 0.05 * v.dir;
+    this.renos.forEach((r, i) => { r.position.y = 0.65 + Math.sin(t * 9 + i) * 0.08; r.userData.patas.forEach((p, j) => p.rotation.z = Math.sin(t * 12 + i + j * 1.6) * 0.6); });
+    this.brazoNoel.rotation.x = Math.sin(t * 6) * 0.6 - 0.4;
+    for (let j = 0; j < 3; j++) {
+      const i = e.k++ % e.n; const atras = this.trineo.position.clone(); atras.x -= v.dir * (0.9 + Math.random() * 0.4);
+      e.pos[i * 3] = atras.x; e.pos[i * 3 + 1] = atras.y + 0.2 + (Math.random() - 0.5) * 0.4; e.pos[i * 3 + 2] = atras.z + (Math.random() - 0.5) * 0.4; e.vida[i] = 1.2 + Math.random();
+    }
+  }
+
+  // ---------------- Noche de Velitas (7 de diciembre) ----------------
+  crearVelitasDeco() {
+    const g = new THREE.Group(); g.visible = false; this.escena.add(g); this.velitasDeco = g;
+    this.llamitas = [];
+    const cera = new THREE.MeshStandardMaterial({ color: 0xfff4dc, roughness: 0.6, emissive: 0xffa040, emissiveIntensity: 0.25 });
+    const llamaM = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+    for (let i = 0; i < 28; i++) {
+      const a = i / 28 * Math.PI * 2, r = 4.4;
+      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.3, 10), cera); v.position.set(Math.cos(a) * r, 0.15, Math.sin(a) * r); g.add(v);
+      const ll = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 8), llamaM); ll.position.set(v.position.x, 0.38, v.position.z); g.add(ll);
+      const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_PUNTO, color: 0xff9a3c, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+      h.scale.setScalar(0.55); h.position.copy(ll.position); g.add(h);
+      this.llamitas.push({ ll, h, f: Math.random() * 6 });
+    }
+    const colores = [0xff3b3b, 0xffd166, 0x3bd16f, 0x4cc9ff, 0xff70d0, 0xff8c2a];
+    this.farolesDeco = [];
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2 + 0.3, r = 5.6, col = colores[i % colores.length];
+      const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.3, 6), new THREE.MeshStandardMaterial({ color: 0x3a2a1a })); poste.position.set(Math.cos(a) * r, 0.65, Math.sin(a) * r); g.add(poste);
+      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.4, 12), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.3, roughness: 0.8 }));
+      f.position.set(poste.position.x, 1.45, poste.position.z); g.add(f);
+      const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_PUNTO, color: col, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+      h.scale.setScalar(1.3); h.position.copy(f.position); g.add(h);
+      this.farolesDeco.push(f);
+    }
+  }
+  ponerVelitas(si) { if (this.velitasDeco) this.velitasDeco.visible = !!si; }
+  actualizarVelitas(dt, t) {
+    if (!this.velitasDeco || !this.velitasDeco.visible) return;
+    this.llamitas.forEach(l => { const s = 0.85 + 0.15 * Math.sin(t * 13 + l.f) + 0.06 * Math.sin(t * 29 + l.f); l.ll.scale.set(s, s * 1.1, s); l.h.material.opacity = 0.7 * s; });
+    this.farolesDeco.forEach((f, i) => f.rotation.z = Math.sin(t * 1.2 + i) * 0.05);
+  }
+
   // ---------------- postproceso (brillo de las luces) ----------------
   configurarPost() {
     if (this.calidad !== 'alta') { this.composer = null; return; }
@@ -339,11 +456,21 @@ export class Escena {
     const asp = w / h; this.camara.aspect = asp;
     const tanV = Math.tan(THREE.MathUtils.degToRad(this.camara.fov / 2));
     const dist = Math.max(4.3 / tanV, 3.0 / (tanV * asp));
-    this.camara.position.set(0, 4.2, dist);
     this.objetivo.set(0, asp < 0.8 ? 2.75 : 3.0, 0);
-    this.camara.lookAt(this.objetivo);
+    this.camBase = { dist: Math.hypot(dist, 4.2 - this.objetivo.y), el: Math.atan2(4.2 - this.objetivo.y, dist) };
+    this.colocarCamara();
     this.camara.updateProjectionMatrix();
   }
+  // Cámara orbital alrededor del árbol (girar, inclinar y acercar)
+  colocarCamara() {
+    if (!this.camBase || !this.cam) return;
+    const d = this.camBase.dist * this.cam.zoom, el = this.camBase.el + this.cam.el, az = this.cam.az;
+    this.camara.position.set(this.objetivo.x + Math.sin(az) * Math.cos(el) * d, this.objetivo.y + Math.sin(el) * d, this.objetivo.z + Math.cos(az) * Math.cos(el) * d);
+    this.camara.lookAt(this.objetivo);
+  }
+  inclinar(dy) { this.cam.elObj = THREE.MathUtils.clamp(this.cam.elObj + dy * 0.004, -0.22, 0.85); this.cam.quieto = 0; }
+  acercar(f) { this.cam.zoomObj = THREE.MathUtils.clamp(this.cam.zoomObj * f, 0.5, 1.7); this.cam.quieto = 0; }
+  centrarCamara() { this.cam.azObj = Math.round(this.cam.az / (Math.PI * 2)) * Math.PI * 2; this.cam.elObj = 0; this.cam.zoomObj = 1; }
 
   // ---------------- estado del árbol ----------------
   /** Coloca n bolas. Las que van desde 'nuevasDesde' en adelante aparecen con animación. */
@@ -411,13 +538,14 @@ export class Escena {
   }
 
   // ---------------- interacción ----------------
-  girar(dx) { this.giroObjetivo += dx * 0.008; }
+  girar(dx) { this.cam.azObj -= dx * 0.008; this.cam.quieto = 0; }
 
   tocar(x, y) {
     const v = new THREE.Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(v, this.camara);
     const objetos = [...this.muneco.grupo.children, ...this.bolas.filter(b => b.visible), this.grupoEstrella, ...this.regalos];
     if (this.cajaEscondida.visible) objetos.push(this.cajaEscondida);
+    if (this.trineo.visible) objetos.push(this.trineo);
     const hits = this.raycaster.intersectObjects(objetos, true);
     for (const h of hits) {
       let o = h.object;
@@ -427,6 +555,7 @@ export class Escena {
       if (o.userData.estrella && this.grupoEstrella.visible) return { tipo: 'estrella' };
       if (o.userData.escondido) return { tipo: 'escondido', id: o.userData.escondido };
       if (o.userData.regalo) return { tipo: 'regalo' };
+      if (o.userData.trineo) return { tipo: 'trineo', pos: h.point };
     }
     return null;
   }
@@ -457,6 +586,13 @@ export class Escena {
     this.giroObjetivo += dt * 0.06;
     this.giro += (this.giroObjetivo - this.giro) * Math.min(1, dt * 5);
     this.arbol.rotation.y = this.giro;
+    // cámara suave; si no la tocan en un rato, vuelve sola a su sitio
+    const k = Math.min(1, dt * 5), cm = this.cam;
+    cm.quieto += dt; if (cm.quieto > 25) { cm.elObj *= 1 - dt * 0.5; cm.zoomObj += (1 - cm.zoomObj) * dt * 0.5; }
+    cm.az += (cm.azObj - cm.az) * k; cm.el += (cm.elObj - cm.el) * k; cm.zoom += (cm.zoomObj - cm.zoom) * k;
+    this.colocarCamara();
+    this.actualizarTrineo(dt, t);
+    this.actualizarVelitas(dt, t);
 
     // bolas balanceándose
     this.bolas.forEach((b, k) => { if (b.visible) b.rotation.y = t * 0.4 + k; });

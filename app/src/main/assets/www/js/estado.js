@@ -11,8 +11,11 @@ const BASE = () => ({
   personal: { ...PERSONAL_POR_DEFECTO },
   temporadas: {},          // por año: { bolasVistas, estrellaVista, regalosAbiertos: [] }
   escondidos: [],          // ids de regalos escondidos encontrados
-  musica: { ultima: 0, volumen: 0.7, encendida: true },
-  calidad: 'alta'          // 'alta' | 'ahorro'
+  musica: { ultima: 0, volumen: 0.45, encendida: true },
+  calidad: 'alta',         // 'alta' | 'ahorro'
+  deseos: [],              // pozo de los deseos: { texto, fecha }
+  juegos: {},              // mejores puntajes: { atrapa, carrera, nieve, bolas }
+  catCanciones: {}         // categoría de las canciones agregadas: { idCancion: 'cumbia' }
 });
 
 let datos = cargar();
@@ -30,7 +33,10 @@ function cargar() {
       personal: { ...b.personal, ...(d.personal || {}) },
       musica: { ...b.musica, ...(d.musica || {}) },
       temporadas: d.temporadas || {},
-      escondidos: Array.isArray(d.escondidos) ? d.escondidos : []
+      escondidos: Array.isArray(d.escondidos) ? d.escondidos : [],
+      deseos: Array.isArray(d.deseos) ? d.deseos : [],
+      juegos: d.juegos || {},
+      catCanciones: d.catCanciones || {}
     };
   } catch (e) { return BASE(); }
 }
@@ -50,7 +56,10 @@ export function temporada(anio) {
   if (!almacen[anio]) {
     almacen[anio] = { bolasVistas: 0, estrellaVista: false, regalosAbiertos: [] };
   }
-  return almacen[anio];
+  const t = almacen[anio];
+  // Momentos especiales: cuáles ya se anunciaron/vieron, velitas encendidas, regalo físico
+  if (!t.momentos) t.momentos = { anunciados: [], vistos: [], velitas: [], regaloDesbloqueado: false, regaloFecha: 0 };
+  return t;
 }
 
 export function marcarRegaloAbierto(anio, n) {
@@ -101,8 +110,16 @@ async function tx(almacen, modo, fn) {
 export const archivos = {
   listar: (almacen) => tx(almacen, 'readonly', s => s.getAll()).catch(() => []),
   agregar: (almacen, obj) => tx(almacen, 'readwrite', s => s.add(obj)),
-  borrar: (almacen, id) => tx(almacen, 'readwrite', s => s.delete(id))
+  borrar: (almacen, id) => tx(almacen, 'readwrite', s => s.delete(id)),
+  actualizar: (almacen, obj) => tx(almacen, 'readwrite', s => s.put(obj))
 };
+
+/** Marca un momento especial como visto/anunciado (sin duplicados). */
+export function marcarMomento(anio, lista, id) {
+  const m = temporada(anio).momentos;
+  if (!m[lista].includes(id)) { m[lista].push(id); guardar(); return true; }
+  return false;
+}
 
 /** Reduce una foto a máximo 1280 px para no llenar la memoria del celular. */
 export function reducirFoto(archivo, max = 1280) {

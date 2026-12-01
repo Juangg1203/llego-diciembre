@@ -88,3 +88,47 @@ export function cuentaRegresiva(ms = ahoraMs()) {
   const segundos = Math.floor(resto / 1000);
   return { terminado: false, titulo, dias, horas, minutos, segundos };
 }
+
+// ---------------------------------------------------------
+//  MOMENTOS ESPECIALES (fechas con experiencia propia)
+//  Cada uno se desbloquea a las 00:00 (hora de Colombia) de su
+//  fecha y queda disponible para volver a verlo después.
+// ---------------------------------------------------------
+export const MOMENTOS = [
+  { id: 'velitas', mes: 12, dia: 7, emoji: '🕯️', titulo: 'Noche de Velitas', fecha: '7 de diciembre' },
+  { id: 'grado', mes: 12, dia: 18, emoji: '🎓', titulo: '¡Tu grado!', fecha: '18 de diciembre' },
+  { id: 'futuro', mes: 12, dia: 19, emoji: '💌', titulo: 'Carta para tu futuro', fecha: '19 de diciembre' },
+  { id: 'regalo', mes: 12, dia: 24, emoji: '🎁', titulo: 'El regalo del Monito', fecha: '24 de diciembre' },
+  { id: 'navidad', mes: 12, dia: 25, emoji: '🎄', titulo: '¡Feliz Navidad!', fecha: '25 de diciembre' },
+  { id: 'despedida', mes: 12, dia: 31, emoji: '🎆', titulo: 'Adiós, año viejo', fecha: '31 de diciembre' },
+  { id: 'enero', mes: 1, dia: 1, emoji: '✨', titulo: 'Carta de Año Nuevo', fecha: '1 de enero' }
+];
+
+/** Instante (ms UTC) en que se abre un momento especial de la temporada dada. */
+export function inicioMomento(id, temporada) {
+  const m = MOMENTOS.find(x => x.id === id);
+  return msDesdeBogota(m.mes === 1 ? temporada + 1 : temporada, m.mes, m.dia, 0, 0, 0);
+}
+/** ¿Ya llegó la fecha de este momento? */
+export function momentoAbierto(id, est = estadoTemporada(), ms = ahoraMs()) {
+  if (est.fase === 'antes') return false;
+  return ms >= inicioMomento(id, est.temporada);
+}
+/** ¿Hoy (en Colombia) es exactamente el día de este momento? */
+export function esHoy(id, est = estadoTemporada()) {
+  const m = MOMENTOS.find(x => x.id === id), p = est.partes;
+  return est.fase !== 'antes' && p.mes === m.mes && p.dia === m.dia;
+}
+/** Cuenta regresiva genérica hasta un instante. */
+export function faltaPara(objetivo, ms = ahoraMs()) {
+  let resto = Math.max(0, objetivo - ms);
+  const dias = Math.floor(resto / 86400000); resto -= dias * 86400000;
+  const horas = Math.floor(resto / 3600000); resto -= horas * 3600000;
+  const minutos = Math.floor(resto / 60000); resto -= minutos * 60000;
+  return { terminado: objetivo <= ms, dias, horas, minutos, segundos: Math.floor(resto / 1000) };
+}
+/** ¿Es la Noche de Velitas? (7 de diciembre, y la madrugada del 8 hasta las 6 a. m.) */
+export function esNocheDeVelitas(est = estadoTemporada()) {
+  const p = est.partes;
+  return est.fase === 'diciembre' && (p.dia === 7 || (p.dia === 8 && p.hora < 6));
+}

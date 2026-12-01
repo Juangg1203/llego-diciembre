@@ -133,16 +133,143 @@ function crearCampanitas() {
   };
 }
 
+
+// ---------------------- ritmos originales de la app ----------------------
+// Pequeña "banda" sintetizada: tambora, guacharaca, bajo y melodía.
+// Las melodías son composiciones originales de la app.
+function golpeTambora(dest, t, vol = 0.5) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.18);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + 0.32);
+}
+let _ruidoBuf = null;
+function guacharaca(dest, t, vol = 0.12, dur = 0.06) {
+  if (!_ruidoBuf) { _ruidoBuf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate); const d = _ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ctx.createBufferSource(); s.buffer = _ruidoBuf;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 5200; f.Q.value = 0.9;
+  const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random() * 0.2); s.stop(t + dur + 0.02);
+}
+function bajo(dest, f, t, dur, vol = 0.22) {
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+}
+function gaita(dest, f, t, dur, vol = 0.12) {      // flauta con vibrato
+  const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+  o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = 5.5; lg.gain.value = f * 0.012;
+  lfo.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.04); g.gain.setValueAtTime(vol, t + dur * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+}
+function acordeon(dest, f, t, dur, vol = 0.07) {   // dos sierras desafinadas con filtro
+  const g = ctx.createGain(), fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 2200;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.03); g.gain.setValueAtTime(vol, t + dur * 0.85); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  [-6, 6].forEach(c => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c; o.connect(fl); o.start(t); o.stop(t + dur + 0.05); });
+  fl.connect(g); g.connect(dest);
+}
+const VOCES = { gaita, acordeon, celesta: (d, f, t, dur) => nota(d, f, t, Math.max(0.8, dur * 1.5), 0.2) };
+
+function crearRitmo(c) {
+  let detenido = true, intervalo = null, gan = null, fin = null;
+  const corchea = 60 / c.bpm / 2;               // duración de una corchea
+  const totalMel = c.mel.reduce((a, n) => a + n[1], 0);
+  return {
+    duracion: c.duracion || 100,
+    iniciar(alTerminar) {
+      desbloquearAudio(); detenido = false;
+      gan = ctx.createGain(); gan.gain.value = 0.9; gan.connect(master);
+      let paso = 0, proximo = ctx.currentTime + 0.1, iMel = 0, pasoMel = 0;
+      intervalo = setInterval(() => {
+        while (!detenido && proximo < ctx.currentTime + 0.25) {
+          const enCompas = paso % 8, compas = Math.floor(paso / 8);
+          if (c.tambora[enCompas] === 'x') golpeTambora(gan, proximo, 0.45);
+          if (c.tambora[enCompas] === 'o') golpeTambora(gan, proximo, 0.22);
+          if (c.guacharaca[enCompas] === 'x') guacharaca(gan, proximo, 0.13);
+          if (c.guacharaca[enCompas] === '-') guacharaca(gan, proximo, 0.08, 0.12);
+          const b = c.bajos[compas % c.bajos.length];
+          if (c.patronBajo[enCompas] !== '.') bajo(gan, freq(b) * (c.patronBajo[enCompas] === '5' ? 1.5 : 1), proximo, corchea * 1.8);
+          // melodía
+          {
+            if (pasoMel === 0) {
+              const [n, d] = c.mel[iMel % c.mel.length];
+              if (n !== '-') VOCES[c.voz](gan, freq(n), proximo, d * corchea * 0.95);
+              pasoMel = d; iMel++;
+            }
+            pasoMel--;
+          }
+          paso++; proximo += corchea;
+        }
+      }, 60);
+      fin = setTimeout(() => { if (!detenido) alTerminar && alTerminar(); }, (c.duracion || 100) * 1000);
+    },
+    detener() {
+      detenido = true; clearInterval(intervalo); clearTimeout(fin);
+      if (gan) { try { gan.gain.setTargetAtTime(0, ctx.currentTime, 0.08); } catch (e) {} const g = gan; setTimeout(() => g.disconnect(), 700); gan = null; }
+    }
+  };
+}
+
+// Duraciones en corcheas. '-' = silencio.
+const CUMBIA_ARBOLITO = {
+  bpm: 96, voz: 'gaita', duracion: 110,
+  tambora:    'x..ox..o', guacharaca: 'x-xxx-xx', patronBajo: 'x...5...',
+  bajos: ['A2', 'A2', 'G2', 'G2', 'F2', 'F2', 'E2', 'E2'],
+  mel: [['A4',2],['C5',1],['E5',1],['D5',2],['C5',2], ['B4',1],['C5',1],['D5',2],['E5',4],
+        ['G4',2],['B4',1],['D5',1],['C5',2],['B4',2], ['A4',1],['B4',1],['C5',2],['B4',4],
+        ['F4',2],['A4',1],['C5',1],['E5',2],['D5',2], ['C5',1],['D5',1],['E5',2],['A5',4],
+        ['G5',2],['F5',1],['E5',1],['D5',2],['B4',2], ['E5',2],['D5',1],['B4',1],['A4',4]]
+};
+const PARRANDA_MONITO = {
+  bpm: 124, voz: 'acordeon', duracion: 100,
+  tambora:    'x...x...', guacharaca: 'x.x-x.x-', patronBajo: 'x.5.x.5.',
+  bajos: ['D3', 'D3', 'A2', 'A2', 'G2', 'A2', 'D3', 'D3'],
+  mel: [['F#5',1],['F#5',1],['E5',1],['D5',1],['E5',2],['F#5',2], ['A5',2],['G5',1],['F#5',1],['E5',4],
+        ['E5',1],['E5',1],['D5',1],['C#5',1],['D5',2],['E5',2], ['G5',2],['F#5',1],['E5',1],['D5',4],
+        ['F#5',1],['G5',1],['A5',2],['B5',1],['A5',1],['G5',2], ['F#5',1],['E5',1],['D5',2],['E5',4],
+        ['A4',1],['B4',1],['C#5',1],['D5',1],['E5',2],['C#5',2], ['D5',4],['-',4]]
+};
+const FIESTA_GRADO = {
+  bpm: 132, voz: 'celesta', duracion: 95,
+  tambora:    'x...x.o.', guacharaca: '..x...x.', patronBajo: 'x..5x..5',
+  bajos: ['C3', 'C3', 'F2', 'G2', 'A2', 'F2', 'G2', 'C3'],
+  mel: [['C5',1],['E5',1],['G5',2],['E5',1],['G5',1],['C6',2], ['C6',2],['B5',1],['A5',1],['G5',4],
+        ['A5',1],['G5',1],['F5',2],['A5',2],['C6',2], ['B5',2],['G5',2],['D5',2],['G5',2],
+        ['A5',1],['G5',1],['E5',2],['C5',2],['E5',2], ['F5',2],['A5',2],['C6',2],['A5',2],
+        ['G5',1],['A5',1],['G5',1],['F5',1],['E5',2],['D5',2], ['C5',4],['-',4]]
+};
+
 // ---------------------- reproductor (Emisora de Diciembre) ----------------------
 const PISTAS_BASE = [
-  { id: 'suave2', titulo: 'Invierno suavecito', artista: 'Wintery Loop · dominio público', tipo: 'archivo', src: 'music/suave2.ogg', repetir: 3 },
-  { id: 'suave1', titulo: 'Jingle Bells (versión calma)', artista: 'Kevin MacLeod · incompetech.com', tipo: 'archivo', src: 'music/suave1.ogg' },
-  { id: 'traicionera', titulo: 'Traicionera', artista: 'Pastor López', tipo: 'archivo', src: 'music/traicionera.ogg' },
-  { id: 'hijoausente', titulo: 'El hijo ausente', artista: 'Pastor López', tipo: 'archivo', src: 'music/hijo_ausente.ogg' },
-  { id: 'noche', titulo: 'Noche de paz', artista: 'Cajita musical de la app', tipo: 'synth', crear: () => crearSecuencia(NOCHE_DE_PAZ) },
-  { id: 'jingle', titulo: 'Jingle Bells', artista: 'Campanitas de la app', tipo: 'synth', crear: () => crearSecuencia(JINGLE_BELLS) },
-  { id: 'campanitas', titulo: 'Campanitas del arbolito', artista: 'Composición de la app', tipo: 'synth', crear: crearCampanitas }
+  { id: 'suave2', titulo: 'Invierno suavecito', artista: 'Wintery Loop · dominio público', cat: 'instrumental', tipo: 'archivo', src: 'music/suave2.ogg', repetir: 3 },
+  { id: 'suave1', titulo: 'Jingle Bells (versión calma)', artista: 'Kevin MacLeod · incompetech.com', cat: 'instrumental', tipo: 'archivo', src: 'music/suave1.ogg' },
+  { id: 'traicionera', titulo: 'Traicionera', artista: 'Pastor López', cat: 'pastor', tipo: 'archivo', src: 'music/traicionera.ogg' },
+  { id: 'hijoausente', titulo: 'El hijo ausente', artista: 'Pastor López', cat: 'pastor', tipo: 'archivo', src: 'music/hijo_ausente.ogg' },
+  { id: 'cumbiaarbolito', titulo: 'Cumbia del arbolito', artista: 'Banda de la app (original)', cat: 'cumbia', tipo: 'synth', crear: () => crearRitmo(CUMBIA_ARBOLITO) },
+  { id: 'parrandamonito', titulo: 'La parranda del Monito', artista: 'Banda de la app (original)', cat: 'parrandera', tipo: 'synth', crear: () => crearRitmo(PARRANDA_MONITO) },
+  { id: 'noche', titulo: 'Noche de paz', artista: 'Cajita musical de la app', cat: 'navidena', tipo: 'synth', crear: () => crearSecuencia(NOCHE_DE_PAZ) },
+  { id: 'jingle', titulo: 'Jingle Bells', artista: 'Campanitas de la app', cat: 'navidena', tipo: 'synth', crear: () => crearSecuencia(JINGLE_BELLS) },
+  { id: 'campanitas', titulo: 'Campanitas del arbolito', artista: 'Composición de la app', cat: 'instrumental', tipo: 'synth', crear: crearCampanitas }
 ];
+export const CATEGORIAS = [
+  { id: 'todas', nombre: 'Todas', emoji: '📻' },
+  { id: 'pastor', nombre: 'Pastor López', emoji: '🎺' },
+  { id: 'cumbia', nombre: 'Cumbia', emoji: '🪘' },
+  { id: 'parrandera', nombre: 'Parrandera', emoji: '🪗' },
+  { id: 'navidena', nombre: 'Navideña', emoji: '🎄' },
+  { id: 'instrumental', nombre: 'Instrumental', emoji: '🎻' }
+];
+
+/** Música de fondo para una experiencia especial (no cambia la emisora). */
+export function musicaEspecial(tipo) {
+  const c = { alegre: () => crearRitmo(FIESTA_GRADO), velitas: crearCampanitas, cumbia: () => crearRitmo(CUMBIA_ARBOLITO), parranda: () => crearRitmo(PARRANDA_MONITO) }[tipo];
+  if (!c || !desbloquearAudio()) return { detener() {} };
+  const s = c(); let vivo = true;
+  const otra = () => { if (vivo) s.iniciar(otra); };
+  s.iniciar(otra);
+  return { detener() { vivo = false; s.detener(); } };
+}
 
 const audio = new Audio();
 audio.preload = 'auto';
@@ -159,10 +286,10 @@ export const reproductor = {
     const propias = await archivos.listar('canciones');
     this.pistas = [...PISTAS_BASE, ...propias.map(c => ({
       id: 'propia-' + c.id, dbId: c.id, titulo: c.nombre.replace(/\.[^.]+$/, ''), artista: 'Agregada desde el celular',
-      tipo: 'archivo', src: URL.createObjectURL(c.blob), propia: true
+      cat: c.cat || estado().catCanciones[c.id] || 'todas', tipo: 'archivo', src: URL.createObjectURL(c.blob), propia: true
     }))];
-    const u = estado().musica.ultima;
-    this.indice = (u >= 0 && u < this.pistas.length) ? u : 0;
+    const u = estado().musica.ultimaId ? this.pistas.findIndex(p => p.id === estado().musica.ultimaId) : -1;
+    this.indice = u >= 0 ? u : 0;
     this.alCambiar();
   },
 
@@ -179,7 +306,7 @@ export const reproductor = {
     this.indice = (i + this.pistas.length) % this.pistas.length;
     this._vueltas = 0;
     const p = this.actual();
-    estado().musica.ultima = this.indice; guardar();
+    estado().musica.ultima = this.indice; estado().musica.ultimaId = p.id; guardar();
     if (p.tipo === 'archivo') {
       audio.src = p.src;
       audio.volume = estado().musica.volumen;

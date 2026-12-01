@@ -19,12 +19,14 @@
     <p class="para">Un regalo para <b class="nombre"></b></p>
     <div class="cuenta" id="cuentaIntro"></div>
     <button id="btnComenzar" class="btn-grande">¡COMENZAR LA FIESTA!</button>
-    <p class="pista">Toca las bolitas, los regalos y a Chispita 🎄</p>
+    <p class="pista">Gira el árbol con el dedo, pellizca para acercarte<br>y toca las bolitas, los regalos y a Chispita 🎄</p>
   </section>
 
   <!-- ============ ENCABEZADO ============ -->
   <header id="hud" class="oculto">
+    <button id="btnCentrar" class="hud-btn izq" aria-label="Centrar la cámara">🎯</button>
     <h2 id="tituloHud">¡LLEGÓ DICIEMBRE!</h2>
+    <button id="btnSonido" class="hud-btn der" aria-label="Música">🔊</button>
     <div class="chips"><span id="chipDia"></span><span id="chipCuenta"></span></div>
   </header>
   <button id="btnCarta" class="flotante oculto">💌 Tu carta del 24</button>
@@ -33,7 +35,8 @@
   <nav id="menu" class="oculto">
     <button data-panel="arbol" class="activo"><i>🎄</i><span>Árbol</span></button>
     <button data-panel="emisora"><i>📻</i><span>Emisora</span></button>
-    <button data-panel="parati"><i>💌</i><span>Para ti</span></button>
+    <button data-panel="correo"><i>💌</i><span>Correo</span><b class="insignia oculto" id="insigniaCorreo"></b></button>
+    <button data-panel="juegos"><i>🎮</i><span>Juegos</span></button>
     <button data-panel="mas"><i>✨</i><span>Más</span></button>
   </nav>
 
@@ -62,30 +65,37 @@
         <button data-efecto="campanitas">🎐 Campanitas</button>
       </div>
       <h4>Canciones</h4>
+      <div class="cats" id="catsEmisora"></div>
       <ul id="listaCanciones" class="lista"></ul>
-      <label class="btn-sec">➕ Agregar canciones del celular
+      <label class="btn-sec">➕ Agregar canciones del celular <small id="catAgregar"></small>
         <input type="file" id="inputCanciones" accept="audio/*" multiple hidden>
       </label>
-      <p class="nota">Aquí puedes agregar tus canciones de Pastor López, cumbia o parranda que tengas guardadas en el celular.</p>
+      <p class="nota">Las canciones que agregues quedan en la categoría que tengas elegida. Usa solo música que tengas en tu celular.</p>
     </div>
   </section>
 
-  <!-- ============ UN REGALO PARA TI ============ -->
-  <section class="panel" id="panel-parati">
+  <!-- ============ CORREO DE NAVIDAD ============ -->
+  <section class="panel" id="panel-correo">
     <div class="hoja">
-      <header><h3>💌 Un regalo para ti</h3><button class="cerrar" aria-label="Cerrar">✕</button></header>
-      <div id="vistaParati">
+      <header><h3>💌 Correo de Navidad</h3><button class="cerrar" aria-label="Cerrar">✕</button></header>
+      <div id="vistaCorreo">
         <div class="pergamino">
           <h4>Para <span class="nombre"></span></h4>
           <p id="txtBienvenida"></p>
           <hr>
           <p id="txtDedicatoria"></p>
         </div>
-        <div class="botones">
-          <button id="btnLeerCarta" class="btn-oro">💌 Carta del 24 de diciembre</button>
-          <button id="btnFotos" class="btn-sec">📷 Fotos y recuerdos</button>
-          <button id="btnEditar" class="btn-sec">✏️ Editar mensajes</button>
-        </div>
+        <h4>✨ Momentos especiales</h4>
+        <div class="momentos" id="listaMomentos"></div>
+        <h4>💌 Cartas</h4>
+        <div class="sobres" id="listaCartas"></div>
+        <h4>📅 Mensajes de cada día</h4>
+        <div class="sobres" id="listaDiarios"></div>
+        <h4>💛 Mensajes de cariño</h4>
+        <div class="sobres" id="listaCarino"></div>
+        <h4>🎄 Deseos navideños</h4>
+        <ul class="deseos-lista" id="listaDeseos"></ul>
+        <div class="botones"><button id="btnEditar" class="btn-sec">✏️ Editar mensajes</button></div>
       </div>
       <form id="formEditar" class="oculto">
         <label>Nombre<input name="nombre" maxlength="40"></label>
@@ -100,14 +110,15 @@
           <button type="button" id="btnRestaurar" class="btn-sec">Volver a los mensajes originales</button>
         </div>
       </form>
-      <div id="vistaFotos" class="oculto">
-        <p class="sub">Las fotos aparecen de sorpresa al tocar los regalos que hay debajo del árbol.</p>
-        <div id="galeria" class="galeria"></div>
-        <div class="botones">
-          <label class="btn-oro">📷 Agregar fotos<input type="file" id="inputFotos" accept="image/*" multiple hidden></label>
-          <button type="button" id="btnVolverFotos" class="btn-sec">Volver</button>
-        </div>
-      </div>
+    </div>
+  </section>
+
+  <!-- ============ MINIJUEGOS ============ -->
+  <section class="panel" id="panel-juegos">
+    <div class="hoja">
+      <header><h3>🎮 Minijuegos</h3><button class="cerrar" aria-label="Cerrar">✕</button></header>
+      <p class="sub">Gana hasta 3 estrellas en cada juego. Tus récords quedan guardados.</p>
+      <div class="tarjetas juegos" id="listaJuegos"></div>
     </div>
   </section>
 
@@ -116,6 +127,10 @@
     <div class="hoja">
       <header><h3>✨ Más magia navideña</h3><button class="cerrar" aria-label="Cerrar">✕</button></header>
       <div class="tarjetas">
+        <button data-exp="ciudad"><i>🏘️</i>Ciudad navideña</button>
+        <button data-exp="pozo"><i>🌟</i>Pozo de los deseos</button>
+        <button data-exp="album"><i>📷</i>Álbum de recuerdos</button>
+        <button data-accion="trineo"><i>🛷</i>Llamar a Papá Noel</button>
         <button data-exp="esfera"><i>🔮</i>Esfera de nieve</button>
         <button data-exp="chimenea"><i>🔥</i>Chimenea</button>
         <button data-exp="luces"><i>💡</i>Luces navideñas</button>

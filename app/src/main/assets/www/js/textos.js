@@ -118,6 +118,8 @@ export const CREDITOS = [
   '"Jingle Bells (Calm)" — Kevin MacLeod (incompetech.com). Licencia Creative Commons: By Attribution 4.0.',
   '"Wintery Loop" — publicada en OpenGameArt.org, dominio público (CC0).',
   'Villancicos tradicionales de dominio público, interpretados por la app.',
+  'Ritmos "Cumbia del arbolito", "Parranda del Monito" y "Fiesta de grado": composiciones originales de la app.',
+  '"Traicionera" y "El hijo ausente" (Pastor López): archivos suministrados por el usuario para uso personal.',
   'Gráficos 3D con three.js (licencia MIT).'
 ];
 
@@ -135,3 +137,109 @@ export const CARTA_ANTERIOR =
     'Deseo que esta Navidad te abrace fuerte, que el año que viene te trate con ternura y que nunca te falten motivos para brillar, ' +
     'igualito a esa estrella.\n\n' +
     '¡Feliz Navidad!';
+
+// =========================================================
+//  TEXTOS DE LOS MOMENTOS ESPECIALES
+// =========================================================
+export const QUIEN = 'el Monito';   // quien firma las sorpresas
+
+export const TXT_VELITAS = {
+  mensaje: 'Que cada velita que enciendas represente un deseo, una ilusión y una razón para seguir sonriendo. ' +
+    'Que nunca te falten motivos para brillar, ni esperanza para alcanzar todo aquello que sueñas. ¡Feliz Noche de Velitas!',
+  deseos: ['Salud para ti y los tuyos', 'Que se cumplan tus sueños', 'Mucha tranquilidad', 'Risas que no se acaben',
+    'Nuevas oportunidades', 'Un año lleno de luz', 'Fuerza para seguir', 'Amor del bonito', 'Abrazos cuando los necesites',
+    'Paz en el corazón', 'Viajes y aventuras', 'Que todo lo difícil se vuelva fácil']
+};
+
+export const TXT_GRADO = {
+  titulo: '¡LO LOGRASTE! 🎓',
+  mensaje: 'Hoy celebramos mucho más que un grado. Celebramos todo el esfuerzo, la dedicación, los sacrificios y cada momento ' +
+    'en el que decidiste continuar, incluso cuando las cosas no eran fáciles.\n\n' +
+    '¡Este logro es tuyo y tienes muchísimas razones para sentirte orgullosa!'
+};
+
+export const TXT_FUTURO = {
+  carta: 'Quiero que sepas lo orgullosa que debes sentirte de ti misma.\n\n' +
+    'Después de tanto esfuerzo, de tantas cosas que tuviste que aguantar, incluso a esa abuela que seguramente también puso su granito ' +
+    'de arena para hacerte más fuerte jajaja, hoy puedes mirar atrás y darte cuenta de todo lo que has conseguido.\n\n' +
+    'Este grado no es solamente un diploma. Es la prueba de que cuando te propones algo y perseveras, eres capaz de alcanzar grandes cosas.\n\n' +
+    'Espero de corazón que llegues a ser alguien muy importante, pero sobre todo, que llegues a ser alguien feliz haciendo lo que realmente te gusta.\n\n' +
+    'No te presiones por tener que decidir inmediatamente qué camino tomar. No tienes que tener toda tu vida resuelta ahora mismo. ' +
+    'Date la oportunidad de explorar, equivocarte, aprender y descubrir qué es lo que verdaderamente te apasiona.\n\n' +
+    'No elijas un camino solamente porque otros esperan algo de ti. Escoge aquello que te nazca del corazón, que te haga ilusión ' +
+    'y que te permita levantarte cada día con ganas de seguir creciendo.\n\n' +
+    'Confía en tus capacidades, disfruta cada etapa y nunca pienses que vas tarde. Cada persona tiene su propio tiempo y su propia historia.\n\n' +
+    'Que este logro sea solamente el comienzo de muchas cosas bonitas que todavía te esperan.\n\n' +
+    '¡Felicitaciones por tu grado! Te mereces todo lo bueno que está por venir. ❤️',
+  final: 'Y recuerda: lo mejor de tu historia todavía está por escribirse.'
+};
+
+export const TXT_REGALO = {
+  antes1: 'Hay una sorpresa que todavía te espera...',
+  antes2: 'Este regalo no se puede abrir antes del 24 de diciembre.',
+  momento: '¡LLEGÓ EL MOMENTO! 🎁',
+  mensaje: 'Este regalo es algo especial que el Monito preparó para ti.\n\nAhora sí, llegó el momento de descubrirlo.\n\n' +
+    '¡Ve a buscar tu regalo físico y destápalo!',
+  boton: 'EL MONITO TIENE UNA SORPRESA PARA TI ❤️',
+  final: '¡FELIZ NAVIDAD!',
+  finalTexto: 'Espero que disfrutes mucho esta sorpresa. La preparé con mucho cariño para ti.',
+  firma: 'Con cariño, el Monito.'
+};
+
+export const TXT_NAVIDAD = {
+  titulo: '¡FELIZ NAVIDAD, {nombre}! 🎄',
+  mensaje: 'Hoy el arbolito está completo, la estrella brilla y diciembre llegó a su punto más bonito. ' +
+    'Que este día esté lleno de buena comida, abrazos de los que se quedan y risas con la gente que quieres. ' +
+    'Gracias por dejar que este pedacito de Navidad fuera tuyo.'
+};
+
+export const TXT_DESPEDIDA = {
+  titulo: '¡Adiós, año viejo!',
+  mensaje: 'Se va un año que te enseñó muchas cosas: algunas bonitas, otras difíciles, pero todas te hicieron más fuerte. ' +
+    'Despídelo con gratitud, con una sonrisa y con las doce uvas listas. Lo que viene es nuevo y es tuyo.\n\n' +
+    'Que esta noche estés rodeada de gente bonita, bailando hasta que se canse el Monito. 💃'
+};
+
+export const TXT_ENERO = {
+  carta: 'Querida {nombre}:\n\n' +
+    '¡Feliz Año Nuevo! Hoy empieza una página en blanco y tienes todo el derecho de llenarla con lo que te haga feliz.\n\n' +
+    'Que este año te traiga nuevos comienzos, metas que se cumplen poquito a poco y sueños que dejan de ser sueños. ' +
+    'Que tengas días tranquilos, conversaciones bonitas y la paciencia que a veces nos hace falta.\n\n' +
+    'No olvides todo lo que lograste el año pasado. Llegaste hasta aquí con tu esfuerzo, y eso dice mucho de ti. ' +
+    'Ahora te toca disfrutar el camino, equivocarte sin miedo y celebrar cada pasito.\n\n' +
+    'Aquí sigo, por si necesitas hablar, desahogarte o reírte un rato.\n\n' +
+    '¡Que este año sea el tuyo! ✨',
+  firma: 'Con cariño, el Monito.'
+};
+
+// =========================================================
+//  CORREO DE NAVIDAD
+// =========================================================
+export const CARINO = [
+  { titulo: 'Por si hoy fue un día pesado', texto: 'Respira. Lo estás haciendo mejor de lo que crees, {nombre}. Mañana será otro día y aquí sigue el arbolito esperándote.' },
+  { titulo: 'Un recordatorio', texto: 'Eres más fuerte de lo que te sientes, más capaz de lo que piensas y más querida de lo que imaginas.' },
+  { titulo: 'Para cuando no puedas dormir', texto: 'Pon la chimenea, baja las luces y deja que el fuego te acompañe un ratico. Todo va a estar bien.' },
+  { titulo: 'Un abrazo guardado', texto: 'Este mensaje no se gasta: cada vez que lo abras, cuenta como un abrazo nuevo.' },
+  { titulo: 'Sin razón', texto: 'Este mensaje no tiene ningún motivo especial. Solo quería que supieras que eres bonita persona.' }
+];
+
+export const DESEOS_NAVIDAD = [
+  'Que en tu mesa nunca falten la natilla ni los buñuelos.',
+  'Que diciembre te devuelva toda la alegría que regalas.',
+  'Que los aguinaldos los ganes todos (menos uno, para que no te creas).',
+  'Que cada novena tenga un villancico desafinado y muchas risas.',
+  'Que el año que viene te sorprenda bonito.',
+  'Que tengas paz, salud y muchas ganas de soñar.'
+];
+
+// =========================================================
+//  CIUDAD NAVIDEÑA: sorpresas al tocar
+// =========================================================
+export const CIUDAD = {
+  casa: ['¡Toc, toc! Adentro huele a natilla 🍮', 'En esta casa están rezando la novena 🙏', 'Aquí alguien está envolviendo regalos a escondidas 🎁', '¡Alguien grita "ven, ven, ven"! 🎶'],
+  tienda: ['Panadería: ¡buñuelos calienticos! 🥯', 'Tienda de luces: todo a mitad de precio ✨', 'Juguetería: abierta hasta la medianoche 🧸'],
+  arbol: ['¡Se encendieron las luces del arbolito! 🎄'],
+  farol: ['El farol brilla más fuerte 🏮'],
+  persona: ['¡Feliz Navidad, {nombre}! 👋', '¿Ya probaste los buñuelos? 😋', '¡Nos vemos en la novena!', '¡Qué frío tan rico!'],
+  regalo: ['¡Encontraste un regalito en la calle! 🎁']
+};
