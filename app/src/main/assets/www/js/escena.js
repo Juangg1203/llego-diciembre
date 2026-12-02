@@ -351,7 +351,8 @@ export class Escena {
       this.luces2.setMatrixAt(i, o.matrix); this.luces2.setColorAt(i, new THREE.Color(0xffffff));
     }
     this.arbol2.add(this.luces2);
-    this.coloresLuces2 = LUCES[0].c.map(c => new THREE.Color(c));
+    this.luces2.visible = false;   // empieza sin luces: las pone quien lo decora
+    this.coloresLuces2 = LUCES[5].c.map(c => new THREE.Color(c));
     // estrella de la punta
     const e = new THREE.Mesh(this.estrella.geometry, new THREE.MeshStandardMaterial({ color: 0xffd34d, metalness: 0.85, roughness: 0.2, emissive: 0xffb000, emissiveIntensity: 2 }));
     e.position.y = PUNTA_Y + 0.3; this.estrella2 = e; this.arbol2.add(e);
@@ -388,7 +389,7 @@ export class Escena {
     g.scale.setScalar(tam);
     const pal = (LUCES[c.luces] || LUCES[0]).c.map(x => new THREE.Color(x));
     if (esA) { this.coloresLuces = pal; this.yEstrella = (PUNTA_Y + 0.3) * tam; this.grupoEstrella.scale.setScalar(tam); if (this.grupoEstrella.visible && this.estrellaEncendida) this.grupoEstrella.position.y = this.yEstrella; }
-    else this.coloresLuces2 = pal;
+    else { this.coloresLuces2 = pal; this.luces2.visible = !(LUCES[c.luces] || LUCES[0]).off; }
     // figuritas
     const ag = this.adornos[quien];
     [...ag.children].forEach(o => { ag.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); });
