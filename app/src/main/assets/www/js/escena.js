@@ -35,7 +35,8 @@ function azar(semilla) { let s = semilla >>> 0; return () => { s = (s * 1664525 
 const PARES = [
   ['#d62839', '#ffd166'], ['#1b7f3b', '#ffffff'], ['#1e5bd8', '#e6e9ef'], ['#e0a400', '#c1121f'],
   ['#f4f6fb', '#1e5bd8'], ['#b8bec9', '#d62839'], ['#7b2cbf', '#ffd166'], ['#ff5d8f', '#ffffff'],
-  ['#0f9b8e', '#ffd166'], ['#c1121f', '#ffffff'], ['#264653', '#e9c46a'], ['#e76f51', '#fefae0']
+  ['#0f9b8e', '#ffd166'], ['#c1121f', '#ffffff'], ['#f78fb3', '#ffffff'], ['#e76f51', '#fefae0'],
+  ['#ff8ec7', '#ffd166'], ['#ffc2d9', '#d6336c'], ['#d6336c', '#ffe3ef']
 ];
 const DISENOS = ['liso', 'rayas', 'puntos', 'zigzag', 'copos', 'estrellas', 'corazones', 'espiral', 'banda', 'girasol'];
 
@@ -210,7 +211,7 @@ export class Escena {
     const geo = new THREE.SphereGeometry(0.05, 8, 6);
     const mat = new THREE.MeshBasicMaterial({ toneMapped: false });
     this.luces = new THREE.InstancedMesh(geo, mat, n);
-    this.coloresLuces = [0xff3355, 0x33ff77, 0xffd23f, 0x3fa9ff, 0xffffff, 0xff8ad8].map(c => new THREE.Color(c));
+    this.coloresLuces = [0xff3355, 0x33ff77, 0xffd23f, 0x3fa9ff, 0xffffff, 0xff8ad8, 0xff5fb5, 0xffb3d9].map(c => new THREE.Color(c));
     const o = new THREE.Object3D();
     for (let i = 0; i < n; i++) {
       const f = i / n, y = Y0 + 0.25 + f * (PUNTA_Y - Y0 - 0.7), ang = f * Math.PI * 2 * 6.3 + 1.3;
@@ -285,7 +286,7 @@ export class Escena {
 
   crearRegalos() {
     const datos = [[0.9, 1.6, 0.55, 0xd62839, 0xffd166], [-1.1, 1.4, 0.45, 0x1e5bd8, 0xffffff], [0.2, 2.0, 0.38, 0x1b7f3b, 0xff3b5c],
-      [-0.4, 1.9, 0.6, 0xffd166, 0xd62839], [1.6, 0.5, 0.42, 0x7b2cbf, 0xffd166], [-1.7, 0.4, 0.5, 0xb8c0cf, 0x1b7f3b], [1.2, -1.0, 0.4, 0xff5d8f, 0xffffff]];
+      [-0.4, 1.9, 0.6, 0xffd166, 0xd62839], [1.6, 0.5, 0.42, 0x7b2cbf, 0xffd166], [-1.7, 0.4, 0.5, 0xb8c0cf, 0x1b7f3b], [1.2, -1.0, 0.4, 0xff5d8f, 0xffffff], [-0.9, -1.2, 0.36, 0xffa6c9, 0xd6336c]];
     this.regalos = [];
     datos.forEach(([x, z, s, c1, c2], i) => {
       const g = this.crearCaja(s, c1, c2);
@@ -313,7 +314,7 @@ export class Escena {
   }
 
   lanzarRegaloMuneco(desde) {
-    const g = this.crearCaja(0.2, [0xd62839, 0x1b7f3b, 0x1e5bd8, 0xffd166][(Math.random() * 4) | 0], 0xffffff);
+    const g = this.crearCaja(0.2, [0xd62839, 0xff8ec7, 0x1e5bd8, 0xffd166, 0xf78fb3][(Math.random() * 5) | 0], 0xffffff);
     g.position.copy(desde);
     this.escena.add(g);
     const destino = new THREE.Vector3((Math.random() - 0.5) * 3, 0.1, 4 + Math.random() * 1.5);
@@ -415,7 +416,7 @@ export class Escena {
       h.scale.setScalar(0.55); h.position.copy(ll.position); g.add(h);
       this.llamitas.push({ ll, h, f: Math.random() * 6 });
     }
-    const colores = [0xff3b3b, 0xffd166, 0x3bd16f, 0x4cc9ff, 0xff70d0, 0xff8c2a];
+    const colores = [0xff3b3b, 0xffd166, 0xff8ec7, 0x4cc9ff, 0xff70d0, 0xf78fb3];
     this.farolesDeco = [];
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * Math.PI * 2 + 0.3, r = 5.6, col = colores[i % colores.length];

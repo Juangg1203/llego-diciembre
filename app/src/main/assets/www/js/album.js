@@ -6,7 +6,7 @@
 import { archivos, reducirFoto } from './estado.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const MARCOS = ['rojo', 'verde', 'oro', 'plata'];
+const MARCOS = ['rosa', 'rojo', 'rosa2', 'verde', 'oro', 'plata'];
 const ADORNOS = ['🎄', '❄️', '⭐', '🎁', '🔔', '🌻'];
 
 export function abrirAlbum(cont, c) {

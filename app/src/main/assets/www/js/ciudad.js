@@ -19,7 +19,7 @@ function techoNevado(ancho, fondo, alto, color) {
 }
 
 function casa(i) {
-  const colores = [0xd94f4f, 0x4f7fd9, 0xe8c46a, 0x6fbf73, 0xf2efe6, 0xb06fd9, 0xf29a5c];
+  const colores = [0xd94f4f, 0xf78fb3, 0xe8c46a, 0x6fbf73, 0xf2efe6, 0xff8ec7, 0x4f7fd9];
   const ancho = 2 + (i % 3) * 0.5, alto = 1.8 + (i % 2) * 0.9, fondo = 2;
   const g = new THREE.Group(); g.userData.toque = 'casa';
   const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(ancho, alto, fondo), mat(colores[i % colores.length], { r: 0.85 }));

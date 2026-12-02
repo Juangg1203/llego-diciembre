@@ -4,7 +4,7 @@
 :root {
   --rojo: #d62839; --rojo2: #9e1427; --verde: #1b7f3b; --verde2: #0f5a28;
   --oro: #ffd166; --oro2: #e0a400; --azul: #1e5bd8; --plata: #c9cfd9; --blanco: #fff;
-  --esmeralda: #0f9b6e; --esmeralda2: #0a6b4c; --calido: #fff6e6; --nocturno: #0b1236;
+  --rosa: #ff7eb6; --rosa2: #d6336c; --rosaclaro: #ffd6e8; --esmeralda: #0f9b6e; --esmeralda2: #0a6b4c; --calido: #fff6e6; --nocturno: #0b1236;
   --noche: #0b1236; --vidrio: rgba(12, 18, 52, .9);
   --abajo: env(safe-area-inset-bottom, 0px); --arriba: env(safe-area-inset-top, 0px);
 }
@@ -410,3 +410,17 @@ label.btn-sec small { opacity: .75; font-weight: 600; }
 /* si hay fila de botones abajo, la tarjeta sube para no taparlos */
 .ev-ui:has(.exp-botones) .ev-tarjeta { bottom: calc(165px + var(--abajo)); max-height: 52vh; }
 .ev-ui:has(.exp-botones) .ev-tarjeta.escondida { transform: translateX(-50%) translateY(160%); }
+
+/* ===== ROSA (su color favorito) ===== */
+.polaroid.rosa, .polaroid.rosa2 { border-color: var(--rosa); } .polaroid.rosa2 { border-color: #ffb3d1; }
+.marco-grande.rosa, .marco-grande.rosa2 { border-color: var(--rosa); }
+.btn-oro { background: linear-gradient(180deg, #ffe3ef, var(--rosa)); color: #5a0f33; border-color: #ffd6e8; box-shadow: 0 4px 0 var(--rosa2); }
+.cats button.activo { background: linear-gradient(180deg, #ffe3ef, var(--rosa)); color: #5a0f33; border-color: var(--rosa); }
+.hud-btn { border-color: rgba(255, 126, 182, .6); }
+.chips span { border-color: rgba(255, 126, 182, .45); }
+.momento.m-velitas { background: linear-gradient(160deg, #e0508f, #9c2a63); box-shadow: 0 4px 0 #5e1238; }
+.momento.m-enero { background: linear-gradient(160deg, #e0508f, #8a2a66); box-shadow: 0 4px 0 #4b1238; }
+.sobre-item { border-color: rgba(255, 126, 182, .45); }
+.ev-tarjeta { border-color: var(--rosa); box-shadow: 0 20px 50px rgba(0, 0, 0, .55), 0 0 30px rgba(255, 126, 182, .3); }
+.ev-tarjeta h2, .album-cab h2, .futuro .final { color: #ffb3d1; }
+.insignia { background: var(--rosa2); }
