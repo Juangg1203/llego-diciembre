@@ -7,7 +7,7 @@ import { estadoTemporada, cuentaRegresiva, fijarFechaSimulada, hayFechaSimulada,
   MOMENTOS, inicioMomento, momentoAbierto, esHoy, faltaPara, esNocheDeVelitas } from './fecha.js';
 import { estado, guardar, temporada, modoPrueba, marcarEscondido, restaurarPersonal, archivos, marcarMomento } from './estado.js';
 import { MENSAJES_BOLAS, REGALOS, ESCONDIDOS, TOTAL_ESCONDIDOS, FRASES_MUNECO, CREDITOS, conNombre,
-  TXT_NAVIDAD, TXT_ENERO, CARINO, DESEOS_NAVIDAD } from './textos.js';
+  TXT_NAVIDAD, TXT_ENERO, CUPONES, CARINO, DESEOS_NAVIDAD } from './textos.js';
 import { reproductor, efectos, desbloquearAudio, CATEGORIAS, musicaEspecial } from './sonido.js';
 import { abrirEsfera, abrirChimenea, abrirLuces, abrirCampanas } from './extras.js';
 import { abrirVelitas, abrirGrado, abrirFuturo, abrirRegaloFisico, abrirDespedida } from './eventos.js';
@@ -471,6 +471,9 @@ function pintarCorreo() {
   // cariño
   $('#listaCarino').innerHTML = CARINO.map(c => sobre('💛', c.titulo, 'Ábrelo cuando quieras', false)).join('');
   $$('#listaCarino .sobre-item').forEach((b, i) => b.onclick = () => { efectos.campana(880, 0.25); abrirModal(`<div class="emoji">💛</div><h2>${esc(CARINO[i].titulo)}</h2><p>${esc(N(CARINO[i].texto))}</p>`); });
+  const completo = estado().escondidos.length >= TOTAL_ESCONDIDOS;
+  $('#bloqueCupones').classList.toggle('oculto', !completo);
+  $('#listaCupones').innerHTML = completo ? htmlCupones() : '';
   $('#listaDeseos').innerHTML = DESEOS_NAVIDAD.map(d => `<li>🎄 ${esc(N(d))}</li>`).join('');
 }
 function mostrarVistaCorreo(v) {
@@ -561,13 +564,21 @@ function configurarMas() {
   });
 }
 
+function htmlCupones() {
+  return CUPONES.map(c => `<div class="cupon"><i>${c.emoji}</i><div><b>${esc(c.titulo)}</b><small>${esc(c.texto)}</small></div></div>`).join('');
+}
+function mostrarCupones(festejo) {
+  abrirModal(`<div class="emoji">🏆</div><h2>${festejo ? '¡Encontraste los 5 regalos!' : 'Tus cupones'}</h2>
+    <p>${festejo ? 'Ganaste tres cupones del Monito:' : 'Cupones del Monito para ti:'}</p><div class="cupones">${htmlCupones()}</div>
+    <p class="frase">Con cariño, el Monito.</p>`, 'feliz');
+}
 function encontrarEscondido(id) {
   const nuevo = marcarEscondido(id);
   efectos.magia(); efectos.cascabeles();
   if (id === 'escena' && escena) escena.cajaEscondida.visible = false;
   abrirModal(`<div class="emoji">🎁</div><h2>${nuevo ? '¡Regalo escondido!' : 'Ya lo habías encontrado'}</h2><p>${esc(N(ESCONDIDOS[id]))}</p>
     <p class="frase">Llevas ${estado().escondidos.length} de ${TOTAL_ESCONDIDOS}</p>`);
-  if (estado().escondidos.length === TOTAL_ESCONDIDOS && nuevo) setTimeout(() => avisar('¡Encontraste todos los regalos escondidos! 🏆'), 1500);
+  if (estado().escondidos.length === TOTAL_ESCONDIDOS && nuevo) setTimeout(() => { efectos.fanfarria && efectos.fanfarria(); mostrarCupones(true); pintarCorreo(); }, 1800);
 }
 
 // ======================= MODO DE PRUEBA (oculto) =======================
@@ -675,7 +686,7 @@ async function iniciar() {
   } else { aplicarFecha(true); }
   await reproductor.cargarPropias();
   window.__appLista = true;
-  window.__dbg = { abrirExp, abrirMomento, cerrarExp };
+  window.__dbg = { abrirExp, abrirMomento, cerrarExp, encontrarEscondido };
   requestAnimationFrame(bucle);
 }
 

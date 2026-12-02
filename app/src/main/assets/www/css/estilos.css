@@ -424,3 +424,10 @@ label.btn-sec small { opacity: .75; font-weight: 600; }
 .ev-tarjeta { border-color: var(--rosa); box-shadow: 0 20px 50px rgba(0, 0, 0, .55), 0 0 30px rgba(255, 126, 182, .3); }
 .ev-tarjeta h2, .album-cab h2, .futuro .final { color: #ffb3d1; }
 .insignia { background: var(--rosa2); }
+
+/* cupones */
+.cupones { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; text-align: left; }
+.cupon { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; position: relative;
+  background: linear-gradient(135deg, #fff1f7, #ffd6e8); color: #4a0f2c; border: 2px dashed var(--rosa2); }
+.cupon i { font-style: normal; font-size: 30px; }
+.cupon b { display: block; font-size: 15px; } .cupon small { display: block; margin-top: 3px; font-size: 13px; opacity: .85; line-height: 1.35; }

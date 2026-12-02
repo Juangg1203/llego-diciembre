@@ -100,6 +100,11 @@ export const ESCONDIDOS = {
   luces: '¡Encontraste el bombillo mágico! Tienes un deseo extra este diciembre.',
   emisora: '¡Sintonizaste la frecuencia secreta! 24.12 FM: la emisora de los que se quieren.'
 };
+export const CUPONES = [
+  { emoji: '🎁', titulo: 'Cupón: te debo lo que tú quieras pedir', texto: 'Este cupón vale por lo que tú quieras pedir. Tú eliges, el Monito cumple.' },
+  { emoji: '🌆', titulo: 'Cupón: una salida a donde tú quieras', texto: 'Este cupón vale por una salida a donde tú quieras. Tú escoges el lugar.' },
+  { emoji: '💐', titulo: 'Cupón: un desayunito con flores', texto: 'Este cupón vale por un desayunito con flores. Con mucho cariño, el Monito.' }
+];
 export const TOTAL_ESCONDIDOS = Object.keys(ESCONDIDOS).length;
 
 // ---------- Frases del muñeco ----------
