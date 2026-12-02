@@ -558,7 +558,6 @@ function configurarMas() {
       if (escena) escena.cambiarCalidad(estado().calidad);
       pintarMas(); avisar(estado().calidad === 'alta' ? 'Calidad alta ✨' : 'Modo ahorro de batería 🔋');
     }
-    if (a === 'creditos') abrirModal(`<div class="emoji">📜</div><h2>Créditos</h2>${CREDITOS.map(c => `<p style="font-size:14px">${esc(c)}</p>`).join('')}<p class="frase">Hecho con cariño para ${esc(P().nombre)}.</p>`);
   });
 }
 

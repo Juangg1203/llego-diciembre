@@ -28,6 +28,7 @@ function cargar() {
     const b = BASE();
     // Si quedó guardada la carta de ejemplo vieja, se usa la nueva.
     if (d.personal && d.personal.carta === CARTA_ANTERIOR) delete d.personal.carta;
+    if (d.personal && d.personal.firma === 'Duban') d.personal.firma = 'el Monito';
     return {
       ...b, ...d,
       personal: { ...b.personal, ...(d.personal || {}) },

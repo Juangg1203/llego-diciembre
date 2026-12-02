@@ -8,7 +8,7 @@
 // (Se pueden cambiar también desde la app: sección "Para ti" → Editar)
 export const PERSONAL_POR_DEFECTO = {
   nombre: 'Alejita',
-  firma: 'Duban',
+  firma: 'el Monito',
   bienvenida:
     '¡Bienvenida a tu diciembre, {nombre}! Este arbolito es tuyo: cada día de diciembre se va a llenar de una bolita nueva, ' +
     'hasta que la noche del 24 se encienda la estrella. Ábrelo cuando quieras, que aquí siempre hay algo bonito esperándote.',

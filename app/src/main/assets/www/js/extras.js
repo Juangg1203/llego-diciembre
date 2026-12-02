@@ -119,7 +119,7 @@ export function abrirChimenea(cont, { nombre, firma, alEscondido, avisar }) {
     const ym = y0 + A * 0.1;
     const i = medias.findIndex(mx => Math.abs(x - mx) < A * 0.08 && y > ym && y < ym + A * 0.28);
     if (i === 2) { alEscondido('chimenea'); return; }
-    if (i >= 0) { efectos.campana(1200 + i * 200, 0.3); avisar(i === 0 ? `Media de ${nombre}: llena de cariño 💝` : `Media de ${firma}: llena de buenos deseos ✨`); return; }
+    if (i >= 0) { efectos.campana(1200 + i * 200, 0.3); avisar(i === 0 ? `Media de ${nombre}: llena de cariño 💝` : `Media ${firma === "el Monito" ? "del Monito" : "de " + firma}: llena de buenos deseos ✨`); return; }
     aviva = 1.5; efectos.crepitar(); efectos.crepitar();
     for (let k = 0; k < 30; k++) chispas.push({ x: x0 + A * 0.5 + (Math.random() - 0.5) * A * 0.3, y: y0 + A * 0.85, vx: (Math.random() - 0.5) * 3, vy: -3 - Math.random() * 5, v: 1 });
   });
