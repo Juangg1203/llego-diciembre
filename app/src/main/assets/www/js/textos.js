@@ -146,9 +146,9 @@ export const QUIEN = 'el Monito';   // quien firma las sorpresas
 export const TXT_VELITAS = {
   mensaje: 'Que cada velita que enciendas represente un deseo, una ilusión y una razón para seguir sonriendo. ' +
     'Que nunca te falten motivos para brillar, ni esperanza para alcanzar todo aquello que sueñas. ¡Feliz Noche de Velitas!',
-  deseos: ['Salud para ti y los tuyos', 'Que se cumplan tus sueños', 'Mucha tranquilidad', 'Risas que no se acaben',
-    'Nuevas oportunidades', 'Un año lleno de luz', 'Fuerza para seguir', 'Amor del bonito', 'Abrazos cuando los necesites',
-    'Paz en el corazón', 'Viajes y aventuras', 'Que todo lo difícil se vuelva fácil']
+  deseos: ['Por las muchas frutas 🍓', 'Por el Winnie Pooh de nuestra amistad 🍯', 'Por el calendario del ventarrón 📅',
+    'Por nuestra amistad, que dure mucho 🤝', 'Mucha salud en tu próximo año 💛', 'Que te pasen cosas bonitas siempre ✨',
+    'Por el viaje a Corea 🇰🇷']
 };
 
 export const TXT_GRADO = {
