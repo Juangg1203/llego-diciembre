@@ -50,9 +50,9 @@ async function api(ruta, op = {}) {
   if (!r.ok && r.status !== 404) throw new Error('Error de la nube (' + r.status + ')');
   return r;
 }
-async function carpeta() {
+async function carpeta(col = 'fotos') {
   if (!huella) huella = await sha('llego-diciembre|' + codigoGuardado());
-  return `/albumes/${huella}/fotos`;
+  return `/albumes/${huella}/${col}`;
 }
 
 const S = v => (v && v.stringValue) || '';
@@ -124,5 +124,94 @@ export async function sincronizar() {
       cambio = true;
     }
   } finally { ocupado = false; }
+  return cambio;
+}
+
+// ==========================================================
+//  QUIÉN SOY — cada celular sabe si es de Alejita o del Monito
+// ==========================================================
+const LS_YO = 'llego_yo';
+export const PERSONAS = {
+  alejita: { id: 'alejita', nombre: 'Alejita', color: '#ff7eb6', emoji: '🌸' },
+  monito: { id: 'monito', nombre: 'el Monito', color: '#5ec8ff', emoji: '🐵' }
+};
+export const yo = () => { try { return localStorage.getItem(LS_YO) || ''; } catch (e) { return ''; } };
+export const fijarYo = id => { try { localStorage.setItem(LS_YO, id); } catch (e) { /* nada */ } };
+export const persona = id => PERSONAS[id] || { id: '', nombre: 'Alguien', color: '#ffd27a', emoji: '✨' };
+export const otro = () => (yo() === 'alejita' ? 'monito' : 'alejita');
+
+// ==========================================================
+//  COLECCIONES COMPARTIDAS (deseos, ciudad, árboles, récords…)
+//  Cada documento se guarda aquí en el celular (para que todo
+//  funcione sin internet) y se sincroniza con la nube.
+//    albumes/<huella>/<colección>/<id>  →  { datos: "<json>", autor, mod }
+// ==========================================================
+const CK = 'llego_cache_';
+const leerCache = col => { try { return JSON.parse(localStorage.getItem(CK + col) || '{}'); } catch (e) { return {}; } };
+const escribirCache = (col, o) => { try { localStorage.setItem(CK + col, JSON.stringify(o)); } catch (e) { /* nada */ } };
+
+/** Todos los documentos de una colección: [{id, datos, autor, mod}] */
+export const todos = col => Object.entries(leerCache(col)).map(([id, v]) => ({ id, datos: v.datos, autor: v.autor || '', mod: v.mod || 0 }));
+export const leer = (col, id) => { const v = leerCache(col)[id]; return v ? { id, datos: v.datos, autor: v.autor || '', mod: v.mod || 0 } : null; };
+
+function avisarCambio(col) { try { window.dispatchEvent(new CustomEvent('nube-cambio', { detail: { col } })); } catch (e) { /* nada */ } }
+
+/** Guarda (crea o reemplaza) un documento. Funciona sin internet y se sube en cuanto se pueda. */
+export function guardarDoc(col, id, datos, autor = yo()) {
+  const o = leerCache(col);
+  o[id] = { datos, autor, mod: Date.now(), sucio: 1 };
+  escribirCache(col, o);
+  empujar(col, id).catch(() => { /* se reintenta al sincronizar */ });
+}
+
+async function empujar(col, id) {
+  if (!conectado()) return;
+  const v = leerCache(col)[id];
+  if (!v) return;
+  const cuerpo = { fields: { datos: { stringValue: JSON.stringify(v.datos) }, autor: { stringValue: v.autor || '' }, mod: { integerValue: String(v.mod || Date.now()) } } };
+  await api(`${await carpeta(col)}/${id}`, { method: 'PATCH', body: JSON.stringify(cuerpo) });
+  const o = leerCache(col);
+  if (o[id] && o[id].mod === v.mod) { delete o[id].sucio; escribirCache(col, o); }
+}
+
+const ocupadas = new Set();
+/** Pone al día una colección. Devuelve true si llegó algo nuevo de la otra persona. */
+export async function sincronizarCol(col) {
+  if (!conectado() || ocupadas.has(col)) return false;
+  ocupadas.add(col);
+  let cambio = false;
+  try {
+    const dir = await carpeta(col);
+    const remotos = new Map(); let pag = '';
+    do {
+      const r = await api(`${dir}?pageSize=300` + (pag ? `&pageToken=${pag}` : ''));
+      const d = r.status === 404 ? {} : await r.json();
+      (d.documents || []).forEach(doc => {
+        const f = doc.fields || {};
+        let datos = null; try { datos = JSON.parse(S(f.datos)); } catch (e) { return; }
+        remotos.set(doc.name.split('/').pop(), { datos, autor: S(f.autor), mod: N(f.mod) });
+      });
+      pag = d.nextPageToken || '';
+    } while (pag);
+
+    const o = leerCache(col);
+    for (const [id, rm] of remotos) {
+      const lo = o[id];
+      if (!lo || (!lo.sucio && rm.mod > (lo.mod || 0))) { o[id] = { datos: rm.datos, autor: rm.autor, mod: rm.mod }; cambio = true; }
+    }
+    escribirCache(col, o);
+    for (const [id, lo] of Object.entries(o)) {
+      const rm = remotos.get(id);
+      if (lo.sucio || !rm || (lo.mod || 0) > rm.mod) await empujar(col, id);
+    }
+  } finally { ocupadas.delete(col); }
+  if (cambio) avisarCambio(col);
+  return cambio;
+}
+
+export const COLECCIONES = ['deseos', 'ciudad', 'arboles', 'marcadores'];
+export async function sincronizarTodo() {
+  let cambio = false;
+  for (const c of COLECCIONES) { try { if (await sincronizarCol(c)) cambio = true; } catch (e) { /* sin internet */ } }
   return cambio;
 }

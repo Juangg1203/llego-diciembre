@@ -14,6 +14,7 @@ const BASE = () => ({
   musica: { ultima: 0, volumen: 0.45, encendida: true },
   calidad: 'alta',         // 'alta' | 'ahorro'
   deseos: [],              // pozo de los deseos: { texto, fecha }
+  regalitos: [],           // números de los regalitos de Navidad ya abiertos
   juegos: {},              // mejores puntajes: { atrapa, carrera, nieve, bolas }
   catCanciones: {}         // categoría de las canciones agregadas: { idCancion: 'cumbia' }
 });
@@ -36,6 +37,7 @@ function cargar() {
       temporadas: d.temporadas || {},
       escondidos: Array.isArray(d.escondidos) ? d.escondidos : [],
       deseos: Array.isArray(d.deseos) ? d.deseos : [],
+      regalitos: Array.isArray(d.regalitos) ? d.regalitos : [],
       juegos: d.juegos || {},
       catCanciones: d.catCanciones || {}
     };

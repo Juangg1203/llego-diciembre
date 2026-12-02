@@ -8,15 +8,16 @@ import * as THREE from 'three';
 const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...extra });
 
 export class Muneco {
-  constructor(escena, callbacks = {}) {
-    this.cb = callbacks;
+  constructor(escena, callbacks = {}, cfg = {}) {
+    this.cb = callbacks; this.cx = cfg.cx || 0; this.k = 1;
     this.grupo = new THREE.Group();     // posición en el mundo
     this.cuerpo = new THREE.Group();    // para inclinaciones/saltos
     this.grupo.add(this.cuerpo);
-    this.radio = 3.35; this.angulo = Math.PI * 0.5; this.velocidad = 0.55;
+    this.radio = 3.35; this.angulo = cfg.angulo !== undefined ? cfg.angulo : Math.PI * 0.5; this.velocidad = 0.55;
     this.accion = 'correr'; this.tAccion = 0; this.durAccion = 0;
     this.proximaAuto = 6;
     this.construir();
+    if (cfg.ropa) this.pintar(cfg.ropa, cfg.extra);
     this.grupo.scale.setScalar(0.95);
     escena.add(this.grupo);
   }
@@ -24,6 +25,7 @@ export class Muneco {
   construir() {
     const rojo = std(0xd62839), verde = std(0x1b7f3b), piel = std(0xffd1ad), blanco = std(0xffffff, { roughness: 0.9 }),
       negro = std(0x222222), oro = std(0xffc845, { metalness: 0.8, roughness: 0.25 });
+    this.mRojo = rojo; this.mVerde = verde;
     const c = this.cuerpo;
     const add = (geo, mat, x, y, z, padre = c) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.userData.muneco = true; padre.add(m); return m; };
 
@@ -73,6 +75,9 @@ export class Muneco {
     const sombra = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
     sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.02; this.grupo.add(sombra); this.sombra = sombra;
   }
+
+  /** Cambia los colores de la ropa (cuerpo) y del gorro/piernas. */
+  pintar(ropa, extra) { if (ropa) this.mRojo.color.set(ropa); if (extra) this.mVerde.color.set(extra); }
 
   // ¿El rayo tocó al muñeco?
   esMio(obj) { return !!(obj && obj.userData && obj.userData.muneco); }
@@ -126,7 +131,7 @@ export class Muneco {
       this.cuerpo.rotation.x = 0.12;
       this.grupo.rotation.y = -this.angulo; // mirar hacia donde corre
     }
-    this.grupo.position.set(Math.cos(this.angulo) * 2.75, 0, Math.sin(this.angulo) * 3.5);
+    this.grupo.position.set(this.cx + Math.cos(this.angulo) * 2.75 * this.k, 0, Math.sin(this.angulo) * 3.5 * this.k);
 
     switch (this.accion) {
       case 'bailar': {

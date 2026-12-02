@@ -124,6 +124,7 @@ export function crear3D(cont, op = {}) {
     THREE, escena, camara, renderer, canvas, objetivo, orb, ahorro,
     cadaCuadro: f => cada.push(f),
     tocable: o => { tocables.push(o); return o; },
+    quitarTocable: o => { const i = tocables.indexOf(o); if (i >= 0) tocables.splice(i, 1); },
     alTocar: f => alTocar.push(f),
     alLimpiar: f => limpiezas.push(f),
     aPantalla(v) {

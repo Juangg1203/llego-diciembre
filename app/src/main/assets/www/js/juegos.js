@@ -5,13 +5,32 @@
 //  Guarda el mejor puntaje de cada uno y da estrellas de premio.
 // ==========================================================
 import { estado, guardar } from './estado.js';
+import * as nube from './nube.js';
 
 export const JUEGOS = [
-  { id: 'atrapa', emoji: '🎁', nombre: 'Atrapa regalos', ayuda: 'Mueve el trineo con el dedo y atrapa los regalos. Las estrellas valen 5. ¡Cuidado con el carbón!', metas: [15, 35, 60] },
-  { id: 'carrera', emoji: '🏃', nombre: 'Carrera del muñeco', ayuda: 'Toca la pantalla para saltar (puedes saltar dos veces). Esquiva los obstáculos y recoge estrellas.', metas: [40, 100, 200] },
-  { id: 'nieve', emoji: '❄️', nombre: 'Guerra de nieve', ayuda: 'Toca a los muñecos de nieve y a los duendes para lanzarles una bola de nieve. ¡No le pegues a Papá Noel!', metas: [12, 25, 40] },
-  { id: 'bolas', emoji: '🔴', nombre: 'Combina las bolas', ayuda: 'Desliza una bola hacia su vecina para cambiarlas. Junta 3 o más del mismo color. Tienes 25 movimientos.', metas: [800, 1600, 2600] }
+  { id: 'atrapa', emoji: '🎁', nombre: 'Atrapa regalos', ayuda: 'Mueve el trineo con el dedo y atrapa los regalos. Las estrellas valen 5. ¡Cuidado con el carbón!', metas: [25, 55, 90] },
+  { id: 'carrera', emoji: '🏃', nombre: 'Carrera del muñeco', ayuda: 'Toca la pantalla para saltar (puedes saltar dos veces). Esquiva los obstáculos y recoge estrellas.', metas: [60, 140, 260] },
+  { id: 'nieve', emoji: '❄️', nombre: 'Guerra de nieve', ayuda: 'Toca a los muñecos de nieve y a los duendes para lanzarles una bola de nieve. ¡No le pegues a Papá Noel!', metas: [18, 32, 50] },
+  { id: 'bolas', emoji: '🔴', nombre: 'Combina las bolas', ayuda: 'Desliza una bola hacia su vecina para cambiarlas. Junta 3 o más del mismo color. Tienes solo 20 movimientos.', metas: [1000, 2000, 3200] }
 ];
+
+/** Mejor puntaje de cada persona en un juego (compartido entre los dos celulares). */
+export function marcadoresJuego(id) {
+  const r = { alejita: 0, monito: 0 };
+  nube.todos('marcadores').forEach(d => { if (d.datos && d.datos.juego === id && r[d.autor] !== undefined) r[d.autor] = Math.max(r[d.autor], d.datos.puntos || 0); });
+  const yo = nube.yo(); if (yo && r[yo] !== undefined) r[yo] = Math.max(r[yo], estado().juegos[id] || 0);
+  return r;
+}
+export function lineaMarcador(id) {
+  const m = marcadoresJuego(id), lider = m.alejita === m.monito ? '' : m.alejita > m.monito ? 'alejita' : 'monito';
+  return `<span class="${lider === 'alejita' ? 'lider' : ''}">🌸 ${m.alejita}</span> · <span class="${lider === 'monito' ? 'lider' : ''}">🐵 ${m.monito}</span>`;
+}
+/** Resumen de la competencia: quién va ganando en más juegos. */
+export function competencia() {
+  let a = 0, mo = 0;
+  JUEGOS.forEach(j => { const m = marcadoresJuego(j.id); if (m.alejita > m.monito) a++; else if (m.monito > m.alejita) mo++; });
+  return { alejita: a, monito: mo };
+}
 
 const COLORES = ['#e63946', '#ffd166', '#2a9d8f', '#4cc9ff', '#c77dff', '#f4f6fb'];
 
@@ -89,7 +108,8 @@ export function abrirJuego(id, cont, c) {
   function pantallaInicio() {
     jugando = false;
     capaJ.innerHTML = `<div class="ev-tarjeta"><div class="emoji">${info.emoji}</div><h2>${info.nombre}</h2><p>${info.ayuda}</p>
-      <p class="frase">Récord: <b>${record()}</b> · ⭐ ${info.metas.join(' · ⭐⭐ ')} · ⭐⭐⭐</p>
+      <p class="frase">Tu récord: <b>${record()}</b> · ⭐ ${info.metas.join(' · ⭐⭐ ')} · ⭐⭐⭐</p>
+      <p class="marcador">🏆 ${lineaMarcador(id)}</p>
       <button class="btn-oro grande">¡JUGAR!</button></div>`;
     capaJ.classList.remove('oculto');
     capaJ.querySelector('button').onclick = empezar;
@@ -103,10 +123,12 @@ export function abrirJuego(id, cont, c) {
     jugando = false;
     const antes = record(), nuevo = puntos > antes;
     if (nuevo) { estado().juegos[id] = puntos; guardar(); }
+    if (nube.yo() && puntos > 0) { const mio = (marcadoresJuego(id)[nube.yo()] || 0); if (puntos >= mio) nube.guardarDoc('marcadores', `${id}-${nube.yo()}`, { juego: id, puntos }); }
     const est = info.metas.filter(m => puntos >= m).length;
     c.efectos[est >= 2 ? 'fanfarria' : 'magia']();
     capaJ.innerHTML = `<div class="ev-tarjeta"><div class="estrellas-premio">${[0, 1, 2].map(i => `<span class="${i < est ? 'si' : ''}" style="animation-delay:${i * 0.25}s">⭐</span>`).join('')}</div>
-      <h2>${puntos} puntos</h2><p>${nuevo ? '🏆 ¡Nuevo récord!' : `Récord: ${antes}`}</p>
+      <h2>${puntos} puntos</h2><p>${nuevo ? '🏆 ¡Nuevo récord!' : `Tu récord: ${antes}`}</p>
+      <p class="marcador">🏆 ${lineaMarcador(id)}</p>
       <p class="frase">${['¡Buen intento! Otra vez y sale.', '¡Muy bien!', '¡Excelente!', '¡Eres una campeona navideña!'][est]}</p>
       <button class="btn-oro grande" id="jOtra">Jugar otra vez</button><button class="btn-sec" id="jSalir">Volver</button></div>`;
     capaJ.classList.remove('oculto');
@@ -148,16 +170,16 @@ const CREADORES = {
       abajo(px) { x = px; }, mover(px, py, e) { if (e.buttons || e.pointerType === 'touch') x = px; },
       actualizar(dt) {
         tiempo += dt; prox -= dt;
-        const vel = 150 + tiempo * 6;
+        const vel = 200 + tiempo * 11;
         if (prox <= 0) {
-          prox = Math.max(0.35, 0.9 - tiempo * 0.012);
-          const r = Math.random();
-          caen.push({ x: 30 + Math.random() * (W() - 60), y: -30, v: vel * (0.8 + Math.random() * 0.5), tipo: r < 0.12 ? 'carbon' : r < 0.2 ? 'estrella' : 'regalo', color: COLORES[(Math.random() * 5) | 0], giro: Math.random() * 6 });
+          prox = Math.max(0.24, 0.75 - tiempo * 0.015);
+          const r = Math.random(), pc = 0.16 + Math.min(0.2, tiempo * 0.004);
+          caen.push({ x: 30 + Math.random() * (W() - 60), y: -30, v: vel * (0.8 + Math.random() * 0.7), tipo: r < pc ? 'carbon' : r < pc + 0.07 ? 'estrella' : 'regalo', color: COLORES[(Math.random() * 5) | 0], giro: Math.random() * 6 });
         }
         const by = H() - 90;
         for (let i = caen.length - 1; i >= 0; i--) {
           const o = caen[i]; o.y += o.v * dt; o.giro += dt * 2;
-          if (o.y > by - 20 && o.y < by + 25 && Math.abs(o.x - x) < 55) {
+          if (o.y > by - 20 && o.y < by + 25 && Math.abs(o.x - x) < 46) {
             caen.splice(i, 1);
             if (o.tipo === 'carbon') { vidas--; efectos.boom(1); fx.push({ x: o.x, y: by, t: 0.8, txt: '-❤️' }); if (vidas <= 0) { fin(puntos); } }
             else { const p = o.tipo === 'estrella' ? 5 : 1; puntos += p; efectos.campana(800 + Math.random() * 600, 0.2); fx.push({ x: o.x, y: by - 30, t: 0.8, txt: '+' + p }); }
@@ -191,7 +213,7 @@ const CREADORES = {
   // ---------------- CARRERA DEL MUÑECO ----------------
   carrera({ W, H, efectos, fin, hud }) {
     const suelo = () => H() - 110;
-    let y = 0, vy = 0, saltos = 0, dist = 0, estrellas = 0, vel = 260, obst = [], items = [], prox = 1.2, proxE = 0.8, terminado = false, cielo = 0;
+    let y = 0, vy = 0, saltos = 0, dist = 0, estrellas = 0, vel = 320, obst = [], items = [], prox = 1.2, proxE = 0.8, terminado = false, cielo = 0;
     const pintar = () => hud(`🏃 <b>${Math.floor(dist / 10)}</b> m &nbsp; ⭐ <b>${estrellas}</b>`);
     pintar();
     const px = () => Math.min(120, W() * 0.25);
@@ -199,10 +221,10 @@ const CREADORES = {
       abajo() { if (saltos < 2) { vy = saltos ? 560 : 640; saltos++; efectos.pop(); } },
       actualizar(dt) {
         if (terminado) return;
-        vel += dt * 8; dist += vel * dt; cielo += vel * dt * 0.1;
+        vel += dt * 14; dist += vel * dt; cielo += vel * dt * 0.1;
         vy -= 1700 * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; saltos = 0; }
         prox -= dt; proxE -= dt;
-        if (prox <= 0) { prox = 0.9 + Math.random() * 1.1 - Math.min(0.4, dist / 20000); obst.push({ x: W() + 40, tipo: ['muneco', 'regalos', 'baston'][(Math.random() * 3) | 0] }); }
+        if (prox <= 0) { prox = 0.7 + Math.random() * 0.9 - Math.min(0.35, dist / 15000); const tp = ['muneco', 'regalos', 'baston'][(Math.random() * 3) | 0]; obst.push({ x: W() + 40, tipo: tp }); if (Math.random() < 0.3 + Math.min(0.3, dist / 12000)) obst.push({ x: W() + 40 + 70 + Math.random() * 40, tipo: tp === 'muneco' ? 'baston' : 'muneco' }); }
         if (proxE <= 0) { proxE = 0.6 + Math.random() * 0.9; items.push({ x: W() + 40, y: 60 + Math.random() * 130 }); }
         const yJ = suelo() - y;
         obst.forEach(o => o.x -= vel * dt); items.forEach(o => o.x -= vel * dt);
@@ -234,8 +256,8 @@ const CREADORES = {
 
   // ---------------- GUERRA DE NIEVE ----------------
   nieve({ W, H, efectos, fin, hud }) {
-    let puntos = 0, tiempo = 45, objetivos = [], bolas = [], prox = 0.4, fx = [], terminado = false;
-    const muros = () => { const n = 3, arr = []; for (let i = 0; i < n; i++) arr.push({ x: W() * (i + 0.5) / n, y: H() * 0.42 + (i % 2) * H() * 0.16 }); return arr; };
+    let puntos = 0, tiempo = 40, objetivos = [], bolas = [], prox = 0.4, fx = [], terminado = false;
+    const muros = () => { const n = 4, arr = []; for (let i = 0; i < n; i++) arr.push({ x: W() * (i + 0.5) / n, y: H() * 0.42 + (i % 2) * H() * 0.16 }); return arr; };
     const pintar = () => hud(`❄️ <b>${puntos}</b> &nbsp; ⏱️ <b>${Math.ceil(tiempo)}</b>s`);
     pintar();
     return {
@@ -248,12 +270,12 @@ const CREADORES = {
         tiempo -= dt; if (tiempo <= 0) { tiempo = 0; terminado = true; pintar(); setTimeout(() => fin(puntos), 400); return; }
         prox -= dt;
         const ms = muros();
-        if (prox <= 0 && objetivos.length < 4) {
-          prox = 0.6 + Math.random() * 0.7;
+        if (prox <= 0 && objetivos.length < 5) {
+          prox = 0.4 + Math.random() * 0.5;
           const m = (Math.random() * ms.length) | 0;
           if (!objetivos.find(o => o.m === m)) {
             const r = Math.random();
-            objetivos.push({ m, tipo: r < 0.2 ? 'noel' : r < 0.5 ? 'duende' : 'muneco', sube: 0, vida: r < 0.5 ? 1.2 : 1.8, golpe: 0, dx: (Math.random() - 0.5) * 60 });
+            objetivos.push({ m, tipo: r < 0.28 ? 'noel' : r < 0.55 ? 'duende' : 'muneco', sube: 0, vida: r < 0.55 ? 0.85 : 1.25, golpe: 0, dx: (Math.random() - 0.5) * 60 });
           }
         }
         objetivos.forEach(o => { o.sube = Math.min(1, o.sube + dt * 5); o.vida -= dt; if (o.golpe > 0) o.golpe -= dt; });
@@ -262,11 +284,11 @@ const CREADORES = {
           const b = bolas[i]; b.t += dt * 3.2;
           if (b.t >= 1) {
             bolas.splice(i, 1);
-            const hit = objetivos.find(o => o.golpe <= 0 && o.vida > 0 && Math.abs(ms[o.m].x + o.dx - b.x1) < 42 && b.y1 > ms[o.m].y - 95 && b.y1 < ms[o.m].y + 10);
+            const hit = objetivos.find(o => o.golpe <= 0 && o.vida > 0 && Math.abs(ms[o.m].x + o.dx - b.x1) < 36 && b.y1 > ms[o.m].y - 95 && b.y1 < ms[o.m].y + 10);
             fx.push({ x: b.x1, y: b.y1, t: 0.5, txt: '' });
             if (hit) {
               hit.golpe = 0.5; hit.vida = 0;
-              const p = hit.tipo === 'noel' ? -3 : hit.tipo === 'duende' ? 2 : 1;
+              const p = hit.tipo === 'noel' ? -5 : hit.tipo === 'duende' ? 2 : 1;
               puntos = Math.max(0, puntos + p); fx.push({ x: b.x1, y: b.y1 - 40, t: 0.9, txt: (p > 0 ? '+' : '') + p });
               if (p > 0) efectos.campana(900, 0.25); else efectos.boom(1);
               pintar();
@@ -313,7 +335,7 @@ const CREADORES = {
   // ---------------- COMBINA LAS BOLAS ----------------
   bolas({ W, H, efectos, fin, hud }) {
     const N = 7, NC = 6;
-    let grilla = [], movs = 25, puntos = 0, sel = null, ocupado = false, anims = [], terminado = false, combo = 0;
+    let grilla = [], movs = 20, puntos = 0, sel = null, ocupado = false, anims = [], terminado = false, combo = 0;
     const nuevo = () => (Math.random() * NC) | 0;
     for (let f = 0; f < N; f++) { grilla[f] = []; for (let c = 0; c < N; c++) { let v; do { v = nuevo(); } while ((c >= 2 && grilla[f][c - 1].v === v && grilla[f][c - 2].v === v) || (f >= 2 && grilla[f - 1][c].v === v && grilla[f - 2][c].v === v)); grilla[f][c] = { v, dy: 0, esc: 1 }; } }
     const geo = () => { const tam = Math.min(W() - 24, H() - 170) / N; return { tam, x0: (W() - tam * N) / 2, y0: Math.max(90, (H() - tam * N) / 2 + 20) }; };

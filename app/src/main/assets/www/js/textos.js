@@ -151,9 +151,17 @@ export const QUIEN = 'el Monito';   // quien firma las sorpresas
 export const TXT_VELITAS = {
   mensaje: 'Que cada velita que enciendas represente un deseo, una ilusión y una razón para seguir sonriendo. ' +
     'Que nunca te falten motivos para brillar, ni esperanza para alcanzar todo aquello que sueñas. ¡Feliz Noche de Velitas!',
-  deseos: ['Por las muchas frutas 🍓', 'Por el Winnie Pooh de nuestra amistad 🍯', 'Por el calendario del ventarrón 📅',
+  deseos: [
+    'Por las muchas frutas 🍓', 'Por el Winnie Pooh de nuestra amistad 🍯', 'Por el calendario del ventarrón 📅',
     'Por nuestra amistad, que dure mucho 🤝', 'Mucha salud en tu próximo año 💛', 'Que te pasen cosas bonitas siempre ✨',
-    'Por el viaje a Corea 🇰🇷']
+    'Por el viaje a Corea 🇰🇷',
+    'Por los arándanos de cada mañana 🫐', 'Por tus rizos, que siempre se vean hermosos 🌀', 'Por un pankeke con mucha miel 🥞',
+    'Por los k-dramas que nos faltan por ver 📺', 'Por tus girasoles, que nunca se marchiten 🌻', 'Por tu sonrisa, que alegra cualquier día 😊',
+    'Para que no te presiones por nada y todo fluya 🍃', 'Por todo lo que vas a lograr el próximo año 🎓', 'Por las ganas de seguir, aunque cueste 💪',
+    'Por la buena amiga que eres 🫶', 'Por mucho buñuelo y natilla esta Navidad 🍩', 'Por días tranquilos y noches de descanso 🌙',
+    'Por las conversaciones que nos hacen reír 💬', 'Por todo lo bonito que mereces 🎁', 'Por tus sueños, que se vayan cumpliendo uno a uno 🌠',
+    'Por tener siempre una razón para sonreír 🌸', 'Por que seas la mujer más feliz este año 💖'
+  ]
 };
 
 export const TXT_GRADO = {
@@ -184,10 +192,10 @@ export const TXT_REGALO = {
   antes2: 'Este regalo no se puede abrir antes del 24 de diciembre.',
   momento: '¡LLEGÓ EL MOMENTO! 🎁',
   mensaje: 'Este regalo es algo especial que el Monito preparó para ti.\n\nAhora sí, llegó el momento de descubrirlo.\n\n' +
-    '¡Ve a buscar tu regalo físico y destápalo!',
+    'Cuando nos veamos, o cuando te lo pueda enviar, te doy tu regalo de Navidad. 🎁',
   boton: 'EL MONITO TIENE UNA SORPRESA PARA TI ❤️',
   final: '¡FELIZ NAVIDAD!',
-  finalTexto: 'Espero que disfrutes mucho esta sorpresa. La preparé con mucho cariño para ti.',
+  finalTexto: 'Espero que disfrutes mucho esta sorpresa. La preparé con mucho cariño para ti. Y cuando nos veamos, o cuando te lo pueda enviar, te doy tu regalo de Navidad. 🎁',
   firma: 'Con cariño, el Monito.'
 };
 
@@ -255,3 +263,19 @@ export const CIUDAD = {
   persona: ['¡Feliz Navidad, {nombre}! 👋', '¿Ya probaste los buñuelos? 😋', '¡Nos vemos en la novena!', '¡Qué frío tan rico!'],
   regalo: ['¡Encontraste un regalito en la calle! 🎁']
 };
+
+// ---------- Las 12 uvas de Alejita (31 de diciembre) ----------
+export const UVAS_2027 = [
+  { t: 'Por tus ojos', m: 'Que nunca pierdas ese brillo tan bonito que tienen tus ojos y que tanto me gusta contemplar.' },
+  { t: 'Por tus rizos', m: 'Que nunca dejes de lucir esos rizos tan hermosos que te hacen inconfundible.' },
+  { t: 'Por tu sonrisa', m: 'Que este año te sobren motivos para sonreír, porque me encanta verte feliz.' },
+  { t: 'Por tu belleza', m: 'Que nunca olvides lo preciosa que eres, incluso en esos días en los que no lo notes.' },
+  { t: 'Por tus sueños', m: 'Que todo ese esfuerzo y dedicación que pones en tus metas dé frutos maravillosos.' },
+  { t: 'Por tu salud', m: 'Que este año esté lleno de bienestar, tranquilidad y mucha fortaleza para ti.' },
+  { t: 'Por tu felicidad', m: 'Que la vida te sorprenda con momentos tan bonitos como los que mereces.' },
+  { t: 'Por tus gustos', m: 'Que nunca te falten tus K-dramas, tus frutitas, tus flores y todas esas pequeñas cosas que te encantan.' },
+  { t: 'Por tu corazón', m: 'Que siempre recibas el mismo cariño y dulzura que transmites a los demás.' },
+  { t: 'Por tus logros', m: 'Que sigas demostrando lo capaz, inteligente y dedicada que eres.' },
+  { t: 'Por nuestra amistad', m: 'Que sigamos compartiendo risas, conversaciones y momentos que se conviertan en recuerdos especiales.' },
+  { t: 'Por ti, Alejita', m: 'Que el 2027 te regale todo lo bonito que mereces. Y ojalá me permita seguir conociendo esa personita tan especial que eres para mí. ❤️' }
+];

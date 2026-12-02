@@ -11,7 +11,7 @@
 import { crear3D, THREE, mat, brillo, chispas, nevada, confeti3d, letrero, capa, texPunto } from './mini3d.js';
 import { Fuegos, Confeti, crearCielo } from './particulas.js';
 import { Muneco } from './muneco.js';
-import { TXT_VELITAS, TXT_GRADO, TXT_FUTURO, TXT_REGALO, TXT_DESPEDIDA } from './textos.js';
+import { TXT_VELITAS, TXT_GRADO, TXT_FUTURO, TXT_REGALO, TXT_DESPEDIDA, UVAS_2027, CUPONES } from './textos.js';
 import { faltaPara } from './fecha.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -66,7 +66,7 @@ function cuerdaFaroles(a, b, n, colores) {
 //  7 DE DICIEMBRE — NOCHE DE VELITAS
 // =========================================================
 export function abrirVelitas(cont, c) {
-  const m = crear3D(cont, { fondo: 0x070b22, niebla: [0x070b22, 16, 42], dist: 12.5, el: 0.55, objetivo: [0, 0.8, 0], autoGiro: 0.025, exposicion: 0.95, distMin: 5, distMax: 20, elMax: 1.3 });
+  const m = crear3D(cont, { fondo: 0x070b22, niebla: [0x070b22, 16, 42], dist: 12.5, el: 0.62, objetivo: [0, 0.8, 0.4], autoGiro: 0.025, exposicion: 0.95, distMin: 5, distMax: 20, elMax: 1.35 });
   const { escena } = m;
   const cielo = crearCielo(escena);
   const hemi = new THREE.HemisphereLight(0x5a6ab8, 0x2a1408, 0.3); escena.add(hemi);
@@ -89,7 +89,8 @@ export function abrirVelitas(cont, c) {
   // faroles colgados en tres cuerdas
   const COL = [0xff3b3b, 0xffd166, 0x3bd16f, 0x4cc9ff, 0xff70d0, 0xff8c2a];
   const faroles = [];
-  [[[-7, 4.2, -4], [7, 4.2, -4]], [[-6, 3.8, -1], [6, 3.8, 3]], [[-6, 3.8, 3], [6, 3.8, -1]]].forEach(([a, b]) => {
+  // faroles altos y a los lados, para que nunca tapen las velitas
+  [[[-7, 7.2, -5], [7, 7.2, -5]], [[-8, 6.6, -4], [-8, 6.6, 5]], [[8, 6.6, -4], [8, 6.6, 5]]].forEach(([a, b]) => {
     const r = cuerdaFaroles(new THREE.Vector3(...a), new THREE.Vector3(...b), 9, COL);
     escena.add(r.g); faroles.push(...r.faroles);
     [a, b].forEach(p => { const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, p[1], 8), mat(0x3a2a1a)); poste.position.set(p[0], p[1] / 2, p[2]); escena.add(poste); });
@@ -109,6 +110,7 @@ export function abrirVelitas(cont, c) {
     const llama = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 10), new THREE.MeshBasicMaterial({ color: 0xffd27a })); llama.position.y = 0.5; llama.scale.setScalar(0.001); v.add(llama);
     const halo = brillo(0xff9a3c, 0.6, 0); halo.position.y = 0.5; v.add(halo);
     const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.8, 8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.4; v.add(hit);
+    v.scale.setScalar(1.35);
     v.userData = { toque: 'vela', i, cera, llama, halo, encendida: false, aparece: 0 };
     escena.add(v); m.tocable(v); velas.push(v);
   }
@@ -444,7 +446,7 @@ export function abrirRegaloFisico(cont, c) {
   function pantallaFinal() {
     c.efectos.fanfarria();
     const f = capa(ui, 'regalo-final', `<div class="corazones"></div><div class="rf-caja">
-      <h1>${esc(TXT_REGALO.final)}</h1><p>${esc(TXT_REGALO.finalTexto)}</p><p class="rf-firma">${esc(TXT_REGALO.firma)}</p>
+      <h1>${esc(TXT_REGALO.final)}</h1><p>${esc(TXT_REGALO.finalTexto)}</p><div class="cupones">${CUPONES.map(k => `<div class="cupon"><i>${k.emoji}</i><div><b>${esc(k.titulo)}</b><small>${esc(k.texto)}</small></div></div>`).join('')}</div><p class="rf-firma">${esc(TXT_REGALO.firma)}</p>
       <button class="btn-sec">Volver</button></div>`);
     const cz = f.querySelector('.corazones');
     for (let i = 0; i < 26; i++) { const h = document.createElement('i'); h.textContent = ['❤️', '💛', '✨', '🎁'][i % 4]; h.style.left = Math.random() * 100 + '%'; h.style.animationDelay = (Math.random() * 5) + 's'; h.style.fontSize = (16 + Math.random() * 22) + 'px'; cz.appendChild(h); }
@@ -533,9 +535,6 @@ export function abrirRegaloFisico(cont, c) {
 // =========================================================
 //  31 DE DICIEMBRE — ADIÓS, AÑO VIEJO
 // =========================================================
-const DESEOS_UVAS = ['Salud', 'Amor bonito', 'Viajar', 'Paz', 'Éxito en lo que emprendas', 'Risas', 'Buenos amigos', 'Tranquilidad',
-  'Sueños cumplidos', 'Familia unida', 'Nuevas oportunidades', 'Mucha felicidad'];
-
 export function abrirDespedida(cont, c) {
   const m = crear3D(cont, { fondo: 0x050820, niebla: [0x050820, 20, 60], dist: 11, el: 0.3, objetivo: [0, 2, 0], autoGiro: 0.04, exposicion: 0.95, distMin: 6, distMax: 20 });
   const { escena } = m;
@@ -569,15 +568,15 @@ export function abrirDespedida(cont, c) {
   ui.querySelector('#anBaile').onclick = () => { muneco.hacer(['bailar', 'celebrar', 'saltar', 'reir'][(Math.random() * 4) | 0]); c.efectos.pop(); };
   ui.querySelector('#anUvas').onclick = () => {
     uvas.classList.toggle('oculto'); if (uvas.childElementCount) return;
-    uvas.innerHTML = '<p>Cómete las 12 uvas y pide un deseo con cada una</p><div class="racimo"></div><p class="deseo-uva"></p>';
+    uvas.innerHTML = '<p>Cómete las 12 uvas de Alejita, una por una 🍇</p><div class="racimo"></div><p class="deseo-uva"></p>';
     const r = uvas.querySelector('.racimo'); let comidas = 0;
-    DESEOS_UVAS.forEach((d, i) => {
+    UVAS_2027.forEach((d, i) => {
       const b = document.createElement('button'); b.textContent = '🍇';
       b.onclick = () => {
         if (b.disabled) return; b.disabled = true; b.classList.add('comida'); comidas++;
         c.efectos.campana(700 + i * 50, 0.3);
-        uvas.querySelector('.deseo-uva').textContent = `Uva ${comidas}: ${d} ✨`;
-        if (comidas === 12) { c.efectos.fanfarria(); confeti.lluvia(200); setTimeout(() => uvas.querySelector('.deseo-uva').textContent = '¡Las 12 uvas! Que se cumplan todos tus deseos 🥂', 1200); }
+        uvas.querySelector('.deseo-uva').innerHTML = `<b>🍇 Uva ${comidas}: ${esc(d.t)}</b><br>${esc(d.m)}`;
+        if (comidas === 12) { c.efectos.fanfarria(); confeti.lluvia(200); setTimeout(() => uvas.querySelector('.deseo-uva').textContent = '¡Las 12 uvas! Que el 2027 te regale todo lo bonito que mereces 🥂', 9000); }
       };
       r.appendChild(b);
     });

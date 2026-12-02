@@ -14,7 +14,11 @@ import { abrirVelitas, abrirGrado, abrirFuturo, abrirRegaloFisico, abrirDespedid
 import { abrirCiudad } from './ciudad.js';
 import { abrirPozo } from './pozo.js';
 import { abrirAlbum } from './album.js';
-import { JUEGOS, abrirJuego } from './juegos.js';
+import { abrirRegalitos } from './regalitos.js';
+import * as nube from './nube.js';
+import { abrirConexion } from './conexion.js';
+import { abrirDecorador, cerrarDecorador, decorando, alToque as alToqueDeco, cfgGuardada } from './decorar.js';
+import { JUEGOS, abrirJuego, lineaMarcador, competencia } from './juegos.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -35,7 +39,8 @@ function crearEscena() {
     escena = new Escena($('#lienzo'), {
       calidad: estado().calidad,
       alBoom: (lejos) => efectos.boom(Math.max(1, lejos)),
-      alDecir: (accion) => {
+      alDecir: (accion, cual) => {
+        globoDe = cual === 2 ? 2 : 1;
         const lista = FRASES_MUNECO[accion]; if (!lista) return;
         decir(N(lista[(Math.random() * lista.length) | 0]));
         if (accion === 'reir') efectos.campana(1500, 0.15);
@@ -50,13 +55,13 @@ function crearEscena() {
 }
 
 // Globito de diálogo sobre el muñeco
-let globoHasta = 0;
+let globoHasta = 0, globoDe = 1;
 function decir(texto) { const g = $('#globo'); g.textContent = texto; g.classList.add('ver'); globoHasta = performance.now() + 1900; }
 function moverGlobo() {
   const g = $('#globo');
   if (performance.now() > globoHasta) { g.classList.remove('ver'); return; }
   if (!escena) return;
-  const p = escena.aPantalla(escena.muneco.posCabeza());
+  const p = escena.aPantalla((globoDe === 2 ? escena.muneco2 : escena.muneco).posCabeza());
   const m = g.offsetWidth / 2 + 6; g.style.left = Math.max(m, Math.min(window.innerWidth - m, p.x)) + 'px'; g.style.top = Math.max(70, p.y) + 'px';
 }
 
@@ -290,9 +295,10 @@ function configurarToques() {
     if (!fue || !escena || e.type === 'pointercancel') return;
     const mov = Math.hypot(e.clientX - fue.x, e.clientY - fue.y), dur = performance.now() - fue.t;
     if (mov > 12 || dur > 600 || !iniciado) return;
+    if (decorando() && alToqueDeco(e.clientX, e.clientY)) return;
     const r = escena.tocar(e.clientX, e.clientY);
     if (!r) return;
-    if (r.tipo === 'muneco') { escena.muneco.accionAleatoria(); }
+    if (r.tipo === 'muneco') { (r.cual === 2 ? escena.muneco2 : escena.muneco).accionAleatoria(); }
     else if (r.tipo === 'bola') {
       escena.sacudirBola(r.k); efectos.campana(900 + r.k * 30, 0.4);
       abrirModal(`<div class="emoji">🎄</div><h2>Bolita del ${r.k + 1} de diciembre</h2><p>${esc(N(MENSAJES_BOLAS[r.k]))}</p>`);
@@ -348,12 +354,15 @@ async function abrirRegaloArbol() {
     efectos.magia(); if (escena) escena.confeti.lanzar(undefined, 60, 4);
     await espera(1300);
     modal.classList.remove('abierto');
-    let i; do { i = (Math.random() * REGALOS.length) | 0; } while (i === ultimaFrase && REGALOS.length > 1);
+    // el regalito puede traer una frase bonita o uno de los mensajes de cariño
+    const pool = REGALOS.length + CARINO.length;
+    let i; do { i = (Math.random() * pool) | 0; } while (i === ultimaFrase && pool > 1);
     ultimaFrase = i;
+    const esCarino = i >= REGALOS.length, car = esCarino ? CARINO[i - REGALOS.length] : null;
     const fotos = await archivos.listar('fotos');
     let fotoHtml = '';
     if (fotos.length) { const f = fotos[(Math.random() * fotos.length) | 0]; fotoHtml = `<img class="foto" src="${URL.createObjectURL(f.blob)}" alt="Recuerdo">${f.mensaje ? `<p class="frase">${esc(f.mensaje)}</p>` : ''}`; }
-    abrirModal(`<div class="emoji">🎁</div><h2>¡Un regalito para ti!</h2>${fotoHtml}<p class="frase">“${esc(N(REGALOS[i].frase))}”</p>`);
+    abrirModal(`<div class="emoji">${esCarino ? '💛' : '🎁'}</div><h2>${esCarino ? esc(car.titulo) : '¡Un regalito para ti!'}</h2>${fotoHtml}<p class="frase">${esCarino ? esc(N(car.texto)) : '“' + esc(N(REGALOS[i].frase)) + '”'}</p>`);
   };
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -498,9 +507,11 @@ function configurarCorreo() {
 
 // ======================= MINIJUEGOS =======================
 function pintarJuegos() {
-  $('#listaJuegos').innerHTML = JUEGOS.map(j => {
+  const comp = competencia(), yo = nube.yo();
+  const hayRival = nube.conectado() || comp.alejita + comp.monito > 0;
+  $('#listaJuegos').innerHTML = (hayRival ? `<div class="competencia">🏆 Competencia: <span>🌸 Alejita ${comp.alejita}</span> · <span>🐵 Monito ${comp.monito}</span> <small>juegos ganando</small></div>` : '') + JUEGOS.map(j => {
     const r = estado().juegos[j.id] || 0, e = j.metas.filter(m => r >= m).length;
-    return `<button data-juego="${j.id}"><i>${j.emoji}</i>${j.nombre}<small>${'⭐'.repeat(e)}${'☆'.repeat(3 - e)} · récord ${r}</small></button>`;
+    return `<button data-juego="${j.id}"><i>${j.emoji}</i>${j.nombre}<small>${'⭐'.repeat(e)}${'☆'.repeat(3 - e)} · tu récord ${r}</small><small class="marc">${lineaMarcador(j.id)}</small></button>`;
   }).join('');
   $$('#listaJuegos button').forEach(b => b.onclick = () => abrirExp('juego:' + b.dataset.juego));
 }
@@ -509,6 +520,8 @@ function pintarJuegos() {
 function pintarMas() {
   $('#contEscondidos').textContent = `${estado().escondidos.length}/${TOTAL_ESCONDIDOS}`;
   $('#txtCalidad').textContent = estado().calidad === 'alta' ? 'Alta' : 'Ahorro';
+  $('#txtRegalitos').textContent = `${estado().regalitos.length}/30`;
+  $('#txtConexion').textContent = nube.conectado() ? '✓' : '';
 }
 
 // ======================= EXPERIENCIAS A PANTALLA COMPLETA =======================
@@ -527,6 +540,7 @@ function abrirExp(tipo) {
     else if (tipo === 'ciudad') limpiarExp = abrirCiudad(cont, contextoEvento(tipo));
     else if (tipo === 'pozo') limpiarExp = abrirPozo(cont, contextoEvento(tipo));
     else if (tipo === 'album') limpiarExp = abrirAlbum(cont, contextoEvento(tipo));
+    else if (tipo === 'regalitos') limpiarExp = abrirRegalitos(cont, contextoEvento(tipo));
     else {
       const f = { velitas: abrirVelitas, grado: abrirGrado, futuro: abrirFuturo, regalo: abrirRegaloFisico, despedida: abrirDespedida }[tipo];
       if (f) limpiarExp = f(cont, contextoEvento(tipo));
@@ -556,6 +570,8 @@ function configurarMas() {
       abrirModal(`<div class="emoji">🔎</div><h2>Regalos escondidos</h2><p>Has encontrado <b>${n} de ${TOTAL_ESCONDIDOS}</b>.</p>
         <p class="frase">Pistas: busca detrás del árbol (gíralo con el dedo), dentro de la esfera de nieve, en las medias de la chimenea, entre las luces y en la antena de la emisora.</p>`);
     }
+    if (a === 'conexion') { abrirConexion(pintarMas, avisar); }
+    if (a === 'decorar') { cerrarPaneles(); if (escena) abrirDecorador(escena, avisar, efectos); else avisar('Tu celular no pudo mostrar el 3D.'); }
     if (a === 'calidad') {
       estado().calidad = estado().calidad === 'alta' ? 'ahorro' : 'alta'; guardar();
       if (escena) escena.cambiarCalidad(estado().calidad);
@@ -686,7 +702,19 @@ async function iniciar() {
   } else { aplicarFecha(true); }
   await reproductor.cargarPropias();
   window.__appLista = true;
-  window.__dbg = { abrirExp, abrirMomento, cerrarExp, encontrarEscondido };
+  window.__dbg = { abrirExp, abrirMomento, cerrarExp, encontrarEscondido, escena, abrirDecorador: () => abrirDecorador(escena, avisar, efectos) };
+  // los árboles de los dos
+  const verArboles = () => { if (!escena) return; ['alejita', 'monito'].forEach(q => escena.aplicarArbol(q, cfgGuardada(q))); };
+  verArboles();
+  const vistaInicial = nube.yo() === 'monito' ? 'monito' : 'alejita';
+  if (escena) escena.verArbol(vistaInicial);
+  document.querySelectorAll('[data-vista]').forEach(x => x.classList.toggle('on', x.dataset.vista === vistaInicial));
+  window.addEventListener('nube-cambio', ev => { if (ev.detail && ev.detail.col === 'marcadores') pintarJuegos(); });
+  window.addEventListener('nube-cambio', ev => { if (ev.detail && ev.detail.col === 'arboles' && !decorando()) { verArboles(); avisar('🎄 Cambió un árbol'); } });
+  document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => { if (!escena) return; escena.verArbol(b.dataset.vista); efectos.pop(); document.querySelectorAll('[data-vista]').forEach(x => x.classList.toggle('on', x === b)); });
+  // los dos celulares se ponen al día cada pocos segundos
+  const ponerAlDia = () => { if (nube.conectado()) nube.sincronizarTodo().catch(() => {}); };
+  setTimeout(ponerAlDia, 2500); setInterval(ponerAlDia, 8000);
   requestAnimationFrame(bucle);
 }
 

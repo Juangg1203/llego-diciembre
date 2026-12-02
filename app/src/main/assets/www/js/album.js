@@ -5,6 +5,7 @@
 // ==========================================================
 import { archivos, reducirFoto } from './estado.js';
 import * as nube from './nube.js';
+import { abrirConexion } from './conexion.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MARCOS = ['rosa', 'rojo', 'rosa2', 'verde', 'oro', 'plata'];
@@ -114,26 +115,7 @@ export function abrirAlbum(cont, c) {
       pintarEstado();
     } catch (err) { pintarEstado('⚠️ Sin conexión: se actualizará cuando vuelva internet.'); }
   }
-  btnComp.onclick = () => {
-    const v = document.createElement('div'); v.className = 'album-ver'; raiz.appendChild(v);
-    const con = nube.conectado();
-    v.innerHTML = `<div class="comparte"><h3>👥 Álbum compartido</h3>
-      ${con ? `<p>Este álbum está compartido. Para que otra persona vea las mismas fotos, debe escribir el mismo código en su celular.</p><p class="codigo">${esc(nube.codigoGuardado())}</p>`
-            : `<p>Escriban <b>el mismo código secreto</b> en los dos celulares (una frase de 3 o 4 palabras que solo ustedes sepan). Las fotos se sincronizan por internet.</p>
-               <input type="text" id="albCodigo" maxlength="60" placeholder="ej: girasol pankeke arandano ventarron" autocomplete="off">`}
-      <div class="fila">${con ? '<button class="btn-sec" data-a="salir">Dejar de compartir</button>' : '<button class="btn-oro" data-a="ir">Conectar</button>'}
-      <button class="btn-sec" data-a="cerrar">Cerrar</button></div></div>`;
-    v.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
-      const a = b.dataset.a;
-      if (a === 'cerrar') v.remove();
-      if (a === 'salir') { nube.desconectar(); pintarEstado(); v.remove(); c.avisar('Ya no se comparte. Tus fotos siguen en este celular.'); }
-      if (a === 'ir') {
-        b.disabled = true; b.textContent = 'Conectando…';
-        try { await nube.conectar(v.querySelector('#albCodigo').value); v.remove(); pintarEstado(); c.avisar('¡Conectado! Sincronizando…'); await sincronizar(true); }
-        catch (err) { b.disabled = false; b.textContent = 'Conectar'; c.avisar(err.message || 'No se pudo conectar'); }
-      }
-    });
-  };
+  btnComp.onclick = () => abrirConexion(() => { pintarEstado(); }, c.avisar);
 
   pintar(); pintarEstado(); sincronizar(false);
   const reloj = setInterval(() => sincronizar(false), 10000);

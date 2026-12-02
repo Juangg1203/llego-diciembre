@@ -6,6 +6,14 @@
 import { crear3D, THREE, mat, brillo, chispas, nevada, letrero, capa } from './mini3d.js';
 import { crearCielo } from './particulas.js';
 import { CIUDAD } from './textos.js';
+import * as nube from './nube.js';
+import { asegurarYo } from './conexion.js';
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const COL_CASA = [0xd94f4f, 0xf78fb3, 0xe8c46a, 0x6fbf73, 0xf2efe6, 0xff8ec7, 0x4f7fd9, 0xb58cff, 0xff9f43, 0x5ec8c8];
+const COL_TECHO = [0x6b2a1a, 0x2d3a4a, 0x7a3b20, 0xa23a6a, 0x1f4d7a, 0x4a2a6a];
+const COL_TOLDO = ['#d62839', '#1b7f3b', '#1e5bd8', '#ff7eb6', '#e0a400', '#7b2cbf'];
+const hex = n => '#' + n.toString(16).padStart(6, '0');
 
 const al = lista => lista[(Math.random() * lista.length) | 0];
 
@@ -18,13 +26,12 @@ function techoNevado(ancho, fondo, alto, color) {
   return g;
 }
 
-function casa(i) {
-  const colores = [0xd94f4f, 0xf78fb3, 0xe8c46a, 0x6fbf73, 0xf2efe6, 0xff8ec7, 0x4f7fd9];
+function casa(i, color = COL_CASA[i % 7], techoCol = COL_TECHO[i % 3]) {
   const ancho = 2 + (i % 3) * 0.5, alto = 1.8 + (i % 2) * 0.9, fondo = 2;
   const g = new THREE.Group(); g.userData.toque = 'casa';
-  const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(ancho, alto, fondo), mat(colores[i % colores.length], { r: 0.85 }));
+  const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(ancho, alto, fondo), mat(color, { r: 0.85 }));
   cuerpo.position.y = alto / 2; g.add(cuerpo);
-  const techo = techoNevado(ancho, fondo, 1.1, [0x6b2a1a, 0x2d3a4a, 0x7a3b20][i % 3]); techo.position.y = alto; g.add(techo);
+  const techo = techoNevado(ancho, fondo, 1.1, techoCol); techo.position.y = alto; g.add(techo);
   const puerta = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 0.06), mat(0x5a2e12)); puerta.position.set(0, 0.48, fondo / 2 + 0.01); g.add(puerta);
   const corona = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 8, 16), mat(0x1b7f3b)); corona.position.set(0, 0.75, fondo / 2 + 0.06); g.add(corona);
   const ventanas = [];
@@ -40,9 +47,9 @@ function casa(i) {
   return g;
 }
 
-function tienda(nombre, colorToldo) {
+function tienda(nombre, colorToldo, colorCuerpo = 0xf2e8d8) {
   const g = new THREE.Group(); g.userData.toque = 'tienda'; g.userData.nombre = nombre;
-  const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(3, 2.2, 2), mat(0xf2e8d8, { r: 0.85 })); cuerpo.position.y = 1.1; g.add(cuerpo);
+  const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(3, 2.2, 2), mat(colorCuerpo, { r: 0.85 })); cuerpo.position.y = 1.1; g.add(cuerpo);
   const vitrina = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1), new THREE.MeshStandardMaterial({ color: 0x302010, emissive: 0xffd28a, emissiveIntensity: 1.2 }));
   vitrina.position.set(0, 0.9, 1.01); g.add(vitrina);
   // toldo a rayas
@@ -107,6 +114,56 @@ function regalito(color) {
   return g;
 }
 
+
+// ---------- objetos que se pueden agregar a la ciudad ----------
+function muneco() {
+  const g = new THREE.Group();
+  const b = mat(0xffffff, { r: 0.9 });
+  [[0.42, 0.42], [0.3, 1.0], [0.21, 1.42]].forEach(([r, y]) => { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), b); e.position.y = y; g.add(e); });
+  const nariz = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.22, 6), mat(0xff7a1a)); nariz.rotation.x = Math.PI / 2; nariz.position.set(0, 1.42, 0.22); g.add(nariz);
+  [-0.07, 0.07].forEach(x => { const o = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), mat(0x111111)); o.position.set(x, 1.5, 0.19); g.add(o); });
+  const gorro = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.26, 12), mat(0xff7eb6)); gorro.position.y = 1.72; g.add(gorro);
+  const ala = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.03, 14), mat(0xff7eb6)); ala.position.y = 1.6; g.add(ala);
+  const bufanda = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 6, 14), mat(0xd62839)); bufanda.rotation.x = Math.PI / 2; bufanda.position.y = 1.22; g.add(bufanda);
+  return g;
+}
+function girasol() {
+  const g = new THREE.Group();
+  const tallo = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.3, 6), mat(0x2f8a3a)); tallo.position.y = 0.65; g.add(tallo);
+  const flor = new THREE.Group(); flor.position.set(0, 1.35, 0.05); flor.rotation.x = -0.35;
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; const p = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 4), mat(0xffc400, { e: 0xffa000, ei: 0.35 })); p.scale.set(0.55, 1.5, 0.3); p.position.set(Math.cos(a) * 0.27, Math.sin(a) * 0.27, 0); p.rotation.z = a - Math.PI / 2; flor.add(p); }
+  const centro = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), mat(0x4a2a0a)); centro.scale.z = 0.5; flor.add(centro);
+  g.add(flor); g.userData.flor = flor;
+  [-1, 1].forEach(l => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 4), mat(0x2f8a3a)); h.scale.set(1, 0.3, 0.6); h.position.set(l * 0.18, 0.55, 0); g.add(h); });
+  return g;
+}
+function corazonFlot() {
+  const f = new THREE.Shape(); f.moveTo(0, -0.5); f.bezierCurveTo(-0.9, 0.1, -0.5, 0.75, 0, 0.35); f.bezierCurveTo(0.5, 0.75, 0.9, 0.1, 0, -0.5);
+  const g = new THREE.Group();
+  const h = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.18, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }), mat(0xff4f9a, { e: 0xff2a7a, ei: 0.6, r: 0.4 }));
+  h.scale.setScalar(0.7); h.position.set(0, 1.5, -0.06); g.add(h); g.userData.flota = h;
+  const l = brillo(0xff7eb6, 1.6, 0.5); l.position.y = 1.5; g.add(l);
+  return g;
+}
+function mielito() {
+  const g = new THREE.Group();
+  const j = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.5, 14), mat(0xe0a400, { r: 0.35, e: 0xc07800, ei: 0.25 })); j.position.y = 0.25; g.add(j);
+  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 14), mat(0xfff2d0)); tapa.position.y = 0.54; g.add(tapa);
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#fff6df'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#c0392b'; x.font = 'bold 34px Georgia'; x.textAlign = 'center'; x.fillText('MIEL', 64, 44);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const et = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.2), new THREE.MeshBasicMaterial({ map: t })); et.position.set(0, 0.26, 0.325); g.add(et);
+  return g;
+}
+const EXTRAS = {
+  muneco: { emoji: '⛄', nombre: 'Muñeco de nieve', hacer: muneco },
+  pino: { emoji: '🌲', nombre: 'Pino con luces', hacer: () => pino(2.2) },
+  farol: { emoji: '🏮', nombre: 'Farol', hacer: farol },
+  girasol: { emoji: '🌻', nombre: 'Girasol', hacer: girasol },
+  corazon: { emoji: '💖', nombre: 'Corazón', hacer: corazonFlot },
+  regalo: { emoji: '🎁', nombre: 'Regalo', hacer: () => regalito(0xff70a6) },
+  miel: { emoji: '🍯', nombre: 'Tarro de miel', hacer: mielito }
+};
+
 export function abrirCiudad(cont, c) {
   const m = crear3D(cont, { fondo: 0x0b1236, niebla: [0x0b1236, 26, 70], dist: 24, el: 0.55, objetivo: [0, 0.5, 0], autoGiro: 0.03, exposicion: 0.95, distMin: 8, distMax: 36, elMax: 1.35 });
   const { escena } = m;
@@ -126,19 +183,55 @@ export function abrirCiudad(cont, c) {
   const estrella = brillo(0xffd166, 1.6, 1); estrella.position.y = 5.6; grande.add(estrella);
   const pinos = [grande];
 
-  // casas y tiendas en las cuatro manzanas
-  const casas = [], tiendas = [];
+  // casas y tiendas en las cuatro manzanas (cada una se puede personalizar)
   const lugares = [];
   [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sx, sz]) => {
     lugares.push([sx * 5.5, sz * 3.4, sz > 0 ? Math.PI : 0], [sx * 9.5, sz * 3.4, sz > 0 ? Math.PI : 0], [sx * 3.4, sz * 8.5, sx > 0 ? -Math.PI / 2 : Math.PI / 2], [sx * 7, sz * 8, Math.atan2(-sx, -sz)]);
   });
-  const nombresTiendas = ['Panadería', 'Juguetería', 'Luces y más'], toldos = ['#d62839', '#1b7f3b', '#1e5bd8'];
-  lugares.forEach(([x, z, r], i) => {
-    let o;
-    if (i % 5 === 1 && tiendas.length < 3) { o = tienda(nombresTiendas[tiendas.length], toldos[tiendas.length]); tiendas.push(o); }
-    else { o = casa(i); casas.push(o); }
-    o.position.set(x, 0, z); o.rotation.y = r; escena.add(o); m.tocable(o);
+  const nombresTiendas = ['Panadería', 'Juguetería', 'Luces y más'];
+  const base = []; let nt = 0;
+  lugares.forEach((_, i) => {
+    if (i % 5 === 1 && nt < 3) { base.push({ t: 'tienda', nombre: nombresTiendas[nt], toldo: COL_TOLDO[nt], c: 0xf2e8d8 }); nt++; }
+    else base.push({ t: 'casa', c: COL_CASA[i % 7], techo: COL_TECHO[i % 3] });
   });
+  const casas = [], tiendas = [], extrasObj = [], pinosX = [];
+  const dinamico = new THREE.Group(); escena.add(dinamico);
+  const COL = 'ciudad';
+  function leerCiudad() {
+    const slots = {}, extras = [];
+    nube.todos(COL).forEach(d => {
+      if (d.id.startsWith('slot-')) slots[+d.id.slice(5)] = { ...d.datos, autor: d.autor };
+      else if (d.id.startsWith('extra-') && d.datos && !d.datos.borrado) extras.push({ id: d.id, ...d.datos, autor: d.autor });
+    });
+    return { slots, extras };
+  }
+  const configSlot = (i, slots) => ({ ...base[i], ...(slots[i] || {}) });
+  function vaciar() {
+    [...dinamico.children].forEach(o => {
+      m.quitarTocable(o);
+      o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) (Array.isArray(n.material) ? n.material : [n.material]).forEach(mm => { if (mm.map) mm.map.dispose(); mm.dispose(); }); });
+      dinamico.remove(o);
+    });
+    casas.length = tiendas.length = extrasObj.length = pinosX.length = 0;
+  }
+  function reconstruir() {
+    vaciar();
+    const { slots, extras } = leerCiudad();
+    lugares.forEach(([x, z, r], i) => {
+      const cfg = configSlot(i, slots);
+      let o;
+      if (cfg.t === 'tienda') { o = tienda(cfg.nombre || 'Tienda', cfg.toldo || COL_TOLDO[0], cfg.c || 0xf2e8d8); tiendas.push(o); }
+      else { o = casa(i, cfg.c, cfg.techo); casas.push(o); }
+      o.userData.slot = i; o.userData.autor = (slots[i] && slots[i].autor) || '';
+      o.position.set(x, 0, z); o.rotation.y = r; dinamico.add(o); m.tocable(o);
+    });
+    extras.forEach(e => {
+      const def = EXTRAS[e.t]; if (!def) return;
+      const o = def.hacer(); o.userData.toque = 'extra'; o.userData.extraId = e.id; o.userData.tipo = e.t; o.userData.autor = e.autor; o.userData.fase = Math.random() * 6;
+      o.position.set(e.x, 0, e.z); o.rotation.y = e.r || 0; dinamico.add(o); m.tocable(o); extrasObj.push(o);
+      if (e.t === 'pino') pinosX.push(o);
+    });
+  }
   // pinos y faroles
   for (let i = 0; i < 16; i++) {
     const a = i / 16 * Math.PI * 2 + 0.2, d = 14 + (i % 3) * 3;
@@ -168,12 +261,66 @@ export function abrirCiudad(cont, c) {
   const nieve = nevada(escena, m.ahorro ? 400 : 900, 44, 18);
   const musica = c.musica('velitas');
 
-  let encontrados = 0;
+  reconstruir();
+  let encontrados = 0, decorando = false, colocar = '';
   const ui = capa(cont, 'ev-ui', `
-    <div class="exp-titulo">🏘️ Ciudad navideña</div>
+    <div class="exp-titulo">🏘️ Ciudad de los dos</div>
     <div class="ev-contador" id="ciuCont">🎁 Regalos en la calle: 0 / ${regalos.length}</div>
-    <div class="exp-pie">Toca casas, tiendas, árboles, faroles, regalos y personas</div>`);
-  const contador = ui.querySelector('#ciuCont');
+    <div class="ciu-barra"><button id="ciuDecorar" class="btn-oro">🎨 Decorar nuestra ciudad</button></div>
+    <div class="exp-pie" id="ciuPie">Toca casas, tiendas, árboles, faroles, regalos y personas</div>`);
+  const contador = ui.querySelector('#ciuCont'), pie = ui.querySelector('#ciuPie');
+  const barra = ui.querySelector('.ciu-barra');
+  let editor = null;
+  const cerrarEditor = () => { if (editor) { editor.remove(); editor = null; } };
+  function pintarBarra() {
+    if (!decorando) { barra.innerHTML = '<button id="ciuDecorar" class="btn-oro">🎨 Decorar nuestra ciudad</button>'; pie.textContent = 'Toca casas, tiendas, árboles, faroles, regalos y personas'; }
+    else {
+      barra.innerHTML = `<div class="ciu-paleta">${Object.entries(EXTRAS).map(([k, e]) => `<button data-x="${k}" class="${colocar === k ? 'activo' : ''}" title="${e.nombre}">${e.emoji}</button>`).join('')}<button data-x="" class="listo">✔ Listo</button></div>`;
+      pie.textContent = colocar ? `Toca el suelo para poner: ${EXTRAS[colocar].emoji} ${EXTRAS[colocar].nombre}` : 'Toca una casa o tienda para cambiarla · elige un adorno de arriba para ponerlo';
+    }
+    barra.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.id === 'ciuDecorar') { asegurarYo(() => { decorando = true; colocar = ''; pintarBarra(); }); return; }
+      if (b.classList.contains('listo')) { decorando = false; colocar = ''; cerrarEditor(); pintarBarra(); return; }
+      colocar = colocar === b.dataset.x ? '' : b.dataset.x; cerrarEditor(); pintarBarra();
+    });
+  }
+  pintarBarra();
+  const quien = a => (a ? `${nube.persona(a).emoji} ${nube.persona(a).nombre}` : '');
+  function swatches(lista, actual, attr) {
+    return lista.map((col, k) => { const h = typeof col === 'number' ? hex(col) : col; const on = (typeof col === 'number' ? col : col.toLowerCase()) === (typeof actual === 'string' ? actual.toLowerCase() : actual); return `<button class="sw ${on ? 'on' : ''}" ${attr}="${k}" style="background:${h}"></button>`; }).join('');
+  }
+  function editarSlot(i) {
+    cerrarEditor();
+    const render = () => {
+      const { slots } = leerCiudad(); const cfg = configSlot(i, slots);
+      editor.innerHTML = `<h3>${cfg.t === 'tienda' ? '🏪 Tienda' : '🏠 Casa'} ${slots[i] && slots[i].autor ? `<small>· ${esc(quien(slots[i].autor))}</small>` : ''}</h3>
+        <div class="fila"><button data-t="casa" class="${cfg.t === 'casa' ? 'on' : ''}">🏠 Casa</button><button data-t="tienda" class="${cfg.t === 'tienda' ? 'on' : ''}">🏪 Tienda</button></div>
+        <p>Color</p><div class="sws">${swatches(COL_CASA, cfg.c, 'data-c')}</div>
+        ${cfg.t === 'casa' ? `<p>Techo</p><div class="sws">${swatches(COL_TECHO, cfg.techo, 'data-r')}</div>`
+          : `<p>Toldo</p><div class="sws">${swatches(COL_TOLDO, cfg.toldo, 'data-o')}</div><p>Nombre</p><input type="text" maxlength="16" value="${esc(cfg.nombre || '')}" id="ciuNombre">`}
+        <div class="fila"><button data-r0="1">↺ Como estaba</button><button class="btn-oro" data-ok="1">Listo</button></div>`;
+      const guardar = cambios => { nube.guardarDoc(COL, 'slot-' + i, { ...cfg, ...cambios }); reconstruir(); render(); c.efectos.pop(); };
+      editor.querySelectorAll('[data-t]').forEach(b => b.onclick = () => guardar(b.dataset.t === 'tienda' ? { t: 'tienda', nombre: cfg.nombre || 'Tienda', toldo: cfg.toldo || COL_TOLDO[0] } : { t: 'casa', techo: cfg.techo || COL_TECHO[0] }));
+      editor.querySelectorAll('[data-c]').forEach(b => b.onclick = () => guardar({ c: COL_CASA[+b.dataset.c] }));
+      editor.querySelectorAll('[data-r]').forEach(b => b.onclick = () => guardar({ techo: COL_TECHO[+b.dataset.r] }));
+      editor.querySelectorAll('[data-o]').forEach(b => b.onclick = () => guardar({ toldo: COL_TOLDO[+b.dataset.o] }));
+      const nom = editor.querySelector('#ciuNombre'); if (nom) nom.onchange = () => guardar({ nombre: nom.value.trim() || 'Tienda' });
+      editor.querySelector('[data-r0]').onclick = () => { nube.guardarDoc(COL, 'slot-' + i, { ...base[i] }); reconstruir(); render(); };
+      editor.querySelector('[data-ok]').onclick = cerrarEditor;
+    };
+    editor = document.createElement('div'); editor.className = 'ciu-editor'; ui.appendChild(editor); render();
+  }
+  function panelExtra(o) {
+    cerrarEditor();
+    editor = document.createElement('div'); editor.className = 'ciu-editor corto';
+    const d = EXTRAS[o.userData.tipo];
+    editor.innerHTML = `<h3>${d.emoji} ${d.nombre}</h3><p>Lo puso ${esc(quien(o.userData.autor) || 'alguien')}</p><div class="fila"><button data-q="1">🗑 Quitar</button><button class="btn-oro" data-ok="1">Listo</button></div>`;
+    editor.querySelector('[data-q]').onclick = () => { const e = leerCiudad().extras.find(x => x.id === o.userData.extraId); if (e) nube.guardarDoc(COL, e.id, { t: e.t, x: e.x, z: e.z, borrado: true }); reconstruir(); cerrarEditor(); };
+    editor.querySelector('[data-ok]').onclick = cerrarEditor;
+    ui.appendChild(editor);
+  }
+  const alCambiar = ev => { if (ev.detail && ev.detail.col === COL) { reconstruir(); if (decorando) c.avisar('🎨 La otra persona cambió algo en la ciudad'); } };
+  window.addEventListener('nube-cambio', alCambiar);
   function burbuja(txt, punto) {
     const p = m.aPantalla(punto); const d = document.createElement('div'); d.className = 'ev-flotante'; d.textContent = c.N(txt);
     d.style.left = Math.max(90, Math.min(window.innerWidth - 90, p.x)) + 'px'; d.style.top = Math.max(90, p.y) + 'px';
@@ -181,6 +328,17 @@ export function abrirCiudad(cont, c) {
   }
 
   m.alTocar((obj, punto) => {
+    if (decorando) {
+      const t = obj && obj.userData.toque;
+      if (t === 'casa' || t === 'tienda') { colocar = ''; pintarBarra(); editarSlot(obj.userData.slot); c.efectos.pop(); return; }
+      if (t === 'extra') { panelExtra(obj); return; }
+      if (colocar && punto && Math.abs(punto.x) < 22 && Math.abs(punto.z) < 22) {
+        const id = 'extra-' + nube.yo() + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+        nube.guardarDoc(COL, id, { t: colocar, x: +punto.x.toFixed(2), z: +punto.z.toFixed(2), r: +(Math.random() * 6).toFixed(2) });
+        reconstruir(); c.efectos.pop(); brillos.emitir(new THREE.Vector3(punto.x, 0.5, punto.z), 25, 1.2, 1);
+      }
+      return;
+    }
     if (!obj) return;
     const tipo = obj.userData.toque;
     const p = obj.getWorldPosition(new THREE.Vector3());
@@ -188,11 +346,12 @@ export function abrirCiudad(cont, c) {
       obj.userData.ventanas.forEach(v => v.material.emissiveIntensity = v.material.emissiveIntensity > 0.5 ? 0.1 : 1.6);
       obj.userData.ventanas.forEach(v => { v.material.emissiveIntensity = 2.6; setTimeout(() => v.material.emissiveIntensity = 1.3, 700); });
       const h = obj.localToWorld(obj.userData.humo.clone()); humo.emitir(h, 30, 0.6, 2);
-      c.efectos.campana(523, 0.25); burbuja(al(CIUDAD.casa), p.setY(3));
+      c.efectos.campana(523, 0.25); burbuja(al(CIUDAD.casa) + (obj.userData.autor ? `  · decorada por ${nube.persona(obj.userData.autor).nombre}` : ''), p.setY(3));
     }
     if (tipo === 'tienda') { obj.userData.vitrina.material.emissiveIntensity = 3; setTimeout(() => obj.userData.vitrina.material.emissiveIntensity = 1.2, 900); c.efectos.cascabeles(); burbuja(al(CIUDAD.tienda), p.setY(3)); }
     if (tipo === 'arbol') { obj.userData.parpadeo = 3; c.efectos.magia(); brillos.emitir(p.clone().setY(obj.userData.grande ? 5.5 : 2.2), 40, 1.5, 1.5); if (obj.userData.grande) burbuja(al(CIUDAD.arbol), p.setY(6)); }
     if (tipo === 'farol') { obj.userData.halo.scale.setScalar(3.2); obj.userData.caja.material.emissiveIntensity = 4; setTimeout(() => { obj.userData.halo.scale.setScalar(1.6); obj.userData.caja.material.emissiveIntensity = 1.6; }, 900); c.efectos.campana(1046, 0.2); }
+    if (tipo === 'extra') { brillos.emitir(p.clone().setY(1), 25, 1.2, 1.2); c.efectos.magia(); burbuja(`${EXTRAS[obj.userData.tipo].emoji} Lo puso ${nube.persona(obj.userData.autor).nombre}`, p.setY(2)); }
     if (tipo === 'persona') { obj.userData.mov.salto = 0.6; c.efectos.pop(); burbuja(al(CIUDAD.persona), p.setY(2)); }
     if (tipo === 'regalo' && !obj.userData.abierto) {
       obj.userData.abierto = true; obj.userData.salto = 1; encontrados++;
@@ -205,16 +364,17 @@ export function abrirCiudad(cont, c) {
 
   m.cadaCuadro((dt, t) => {
     // humo de chimeneas
-    if (Math.random() < dt * 8) { const k = casas[(Math.random() * casas.length) | 0]; humo.emitir(k.localToWorld(k.userData.humo.clone()), 1, 0.25, 1.2); }
+    if (casas.length && Math.random() < dt * 8) { const k = casas[(Math.random() * casas.length) | 0]; humo.emitir(k.localToWorld(k.userData.humo.clone()), 1, 0.25, 1.2); }
     humo.actualizar(dt, 0.15); brillos.actualizar(dt, -0.6); nieve.actualizar(dt, t);
     // luces de los pinos
-    pinos.forEach((p, i) => {
+    [...pinos, ...pinosX].forEach((p, i) => {
       const u = p.userData; if (u.parpadeo > 0) u.parpadeo -= dt;
       u.luces.forEach((b, k) => b.visible = u.parpadeo > 0 ? Math.sin(t * 18 + k) > 0 : Math.sin(t * 2 + k + i) > -0.6);
     });
     estrella.material.opacity = 0.8 + Math.sin(t * 3) * 0.2;
+    extrasObj.forEach(o => { const u = o.userData; if (u.flota) u.flota.position.y = 1.5 + Math.sin(t * 2 + u.fase) * 0.12; if (u.flota) u.flota.rotation.y = Math.sin(t + u.fase) * 0.5; if (u.flor) u.flor.rotation.z = Math.sin(t * 1.2 + u.fase) * 0.08; });
     // ventanas que titilan
-    if (Math.random() < dt * 0.6) { const k = casas[(Math.random() * casas.length) | 0]; const v = k.userData.ventanas[(Math.random() * k.userData.ventanas.length) | 0]; if (v) v.material.emissiveIntensity = Math.random() < 0.85 ? 1.3 : 0.1; }
+    if (casas.length && Math.random() < dt * 0.6) { const k = casas[(Math.random() * casas.length) | 0]; const v = k.userData.ventanas[(Math.random() * k.userData.ventanas.length) | 0]; if (v) v.material.emissiveIntensity = Math.random() < 0.85 ? 1.3 : 0.1; }
     // gente caminando
     gente.forEach(p => {
       const u = p.userData.mov; u.pos += u.vel * dt; if (u.pos > 17) u.pos = -17; if (u.pos < -17) u.pos = 17;
@@ -228,5 +388,5 @@ export function abrirCiudad(cont, c) {
     regalos.forEach(r => { if (r.userData.salto > 0) { r.userData.salto -= dt; r.position.y = Math.sin((1 - r.userData.salto) * Math.PI) * 1.2; r.rotation.y += dt * 10; if (r.userData.salto <= 0) r.scale.setScalar(0.6); } });
     faroles.forEach((f, i) => f.userData.halo.material.opacity = 0.5 + Math.sin(t * 2 + i) * 0.06);
   });
-  return () => { musica.detener(); m.limpiar(); };
+  return () => { window.removeEventListener('nube-cambio', alCambiar); musica.detener(); m.limpiar(); };
 }

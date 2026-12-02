@@ -6,6 +6,8 @@
 import { crear3D, THREE, mat, brillo, chispas, capa } from './mini3d.js';
 import { crearCielo } from './particulas.js';
 import { estado, guardar } from './estado.js';
+import * as nube from './nube.js';
+import { asegurarYo } from './conexion.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -51,52 +53,81 @@ export function abrirPozo(cont, c) {
   const luci = chispas(escena, 120, 0xd8ff8a, 0.1);
   const estela = chispas(escena, 700, 0xffe08a, 0.16);
 
-  // estrellas de los deseos guardados
-  const estrellas = [];
-  function crearEstrella(k, deseo, visible = true) {
-    const s = brillo(0xffe9a8, 0.9, 1); s.position.copy(lugarCielo(k)); s.visible = visible;
-    s.userData = { toque: 'deseo', k, deseo, fase: Math.random() * 6 };
-    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); s.add(hit);
-    escena.add(s); m.tocable(s); estrellas.push(s); return s;
+  // ---- deseos de los dos: cada uno pone los suyos y se ven en los dos celulares ----
+  const COL = 'deseos';
+  // los deseos que ya había guardados solo en este celular pasan a la colección compartida
+  const antiguos = estado().deseos || [];
+  if (antiguos.length && !estado().deseosMigrados) {
+    antiguos.forEach((d, i) => nube.guardarDoc(COL, `v-${d.fecha}-${i}`, { texto: d.texto, fecha: d.fecha }, nube.yo() || 'alejita'));
+    estado().deseosMigrados = true; guardar();
   }
-  const deseos = estado().deseos;
-  deseos.forEach((d, k) => crearEstrella(k, d));
+  const lista = () => nube.todos(COL).map(d => ({ id: d.id, texto: (d.datos && d.datos.texto) || '', fecha: (d.datos && d.datos.fecha) || d.mod, autor: d.autor })).sort((a, b) => a.fecha - b.fecha || (a.id < b.id ? -1 : 1));
+  const colorAutor = a => nube.persona(a).color;
+
+  const estrellas = [], porId = new Map();
+  function crearEstrella(k, d, visible = true) {
+    const s = brillo(new THREE.Color(colorAutor(d.autor)).getHex(), 0.9, 1); s.position.copy(lugarCielo(k)); s.visible = visible;
+    s.userData = { toque: 'deseo', k, deseo: d, fase: Math.random() * 6 };
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); s.add(hit);
+    escena.add(s); m.tocable(s); estrellas.push(s); porId.set(d.id, s); return s;
+  }
+  lista().forEach((d, k) => crearEstrella(k, d));
 
   const ui = capa(cont, 'ev-ui', `
     <div class="exp-titulo">🌟 Pozo de los deseos</div>
     <div class="ev-contador" id="pozoCont"></div>
     <form class="pozo-form" id="pozoForm">
       <textarea id="pozoTexto" maxlength="160" rows="2" placeholder="Escribe aquí tu deseo…"></textarea>
-      <div class="fila"><button type="submit" class="btn-oro">✨ Lanzar mi deseo</button><button type="button" class="btn-sec" id="pozoLista">📜 Mis deseos</button></div>
+      <div class="fila"><button type="submit" class="btn-oro">✨ Lanzar mi deseo</button><button type="button" class="btn-sec" id="pozoLista">📜 Deseos de los dos</button></div>
     </form>
-    <div class="exp-pie">Toca una estrella del cielo para leer su deseo</div>`);
+    <div class="exp-pie">Toca una estrella para leer su deseo · rosa: Alejita · azul: el Monito</div>`);
   const cont2 = ui.querySelector('#pozoCont');
-  const pintarCont = () => cont2.textContent = deseos.length ? `${deseos.length} ${deseos.length === 1 ? 'deseo brilla' : 'deseos brillan'} en tu cielo` : 'Tu cielo espera su primer deseo';
+  const pintarCont = () => {
+    const l = lista(), a = l.filter(d => d.autor === 'alejita').length, mo = l.filter(d => d.autor === 'monito').length;
+    cont2.innerHTML = l.length ? `${l.length} ${l.length === 1 ? 'deseo brilla' : 'deseos brillan'} · <span style="color:#ff9ccb">🌸 ${a}</span> · <span style="color:#7fd3ff">🐵 ${mo}</span>` : 'El cielo espera su primer deseo';
+  };
   pintarCont();
   const vuelos = [];
-  ui.querySelector('#pozoForm').onsubmit = e => {
-    e.preventDefault();
-    const ta = ui.querySelector('#pozoTexto'); const texto = ta.value.trim();
-    if (!texto) { c.avisar('Escribe tu deseo primero ✍️'); ta.focus(); return; }
-    ta.value = ''; ta.blur();
-    const d = { texto, fecha: Date.now() }; deseos.push(d); guardar();
-    const k = deseos.length - 1, s = crearEstrella(k, d, true);
+  function lanzarVuelo(s, k) {
     s.scale.setScalar(0.01);
     const desde = new THREE.Vector3(0, 0.8, 0), hasta = lugarCielo(k);
     vuelos.push({ s, t: 0, desde, hasta });
     estela.emitir(desde, 60, 2, 1.2);
     c.efectos.magia(); setTimeout(() => c.efectos.campana(1568, 0.3), 1800);
+  }
+  asegurarYo(() => {});
+  ui.querySelector('#pozoForm').onsubmit = e => {
+    e.preventDefault();
+    if (!nube.yo()) { asegurarYo(() => {}); return; }
+    const ta = ui.querySelector('#pozoTexto'); const texto = ta.value.trim();
+    if (!texto) { c.avisar('Escribe tu deseo primero ✍️'); ta.focus(); return; }
+    ta.value = ''; ta.blur();
+    const id = `${nube.yo()}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+    const fecha = Date.now();
+    nube.guardarDoc(COL, id, { texto, fecha });
+    const d = { id, texto, fecha, autor: nube.yo() };
+    const k = lista().findIndex(x => x.id === id);
+    lanzarVuelo(crearEstrella(k < 0 ? estrellas.length : k, d, true), k < 0 ? estrellas.length : k);
     pintarCont();
   };
+  // deseos que llegan desde el otro celular
+  const alCambiar = ev => {
+    if (!ev.detail || ev.detail.col !== COL) return;
+    lista().forEach((d, k) => { if (!porId.has(d.id)) { const s = crearEstrella(k, d, true); lanzarVuelo(s, k); c.avisar(`✨ ${nube.persona(d.autor).nombre} lanzó un deseo`); } });
+    pintarCont();
+  };
+  window.addEventListener('nube-cambio', alCambiar);
   ui.querySelector('#pozoLista').onclick = () => {
-    const l = capa(ui, 'pozo-lista', `<div class="ev-tarjeta"><h2>📜 Mis deseos</h2>${deseos.length ? '<ol>' + deseos.map(d => `<li>${esc(d.texto)}<small>${new Date(d.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })}</small></li>`).join('') + '</ol>' : '<p>Todavía no hay deseos. ¡Escribe el primero!</p>'}<button class="btn-oro">Cerrar</button></div>`);
-    l.querySelector('button').onclick = () => l.remove();
+    const l = lista().slice().reverse();
+    const fila = d => `<li style="border-left:4px solid ${colorAutor(d.autor)};padding-left:8px">${esc(d.texto)}<small>${nube.persona(d.autor).emoji} ${esc(nube.persona(d.autor).nombre)} · ${new Date(d.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })}</small></li>`;
+    const w = capa(ui, 'pozo-lista', `<div class="ev-tarjeta"><h2>📜 Deseos de los dos</h2>${l.length ? '<ol>' + l.map(fila).join('') + '</ol>' : '<p>Todavía no hay deseos. ¡Escribe el primero!</p>'}<button class="btn-oro">Cerrar</button></div>`);
+    w.querySelector('button').onclick = () => w.remove();
   };
   m.alTocar(obj => {
     if (!obj) return;
     if (obj.userData.toque === 'deseo') {
       c.efectos.campana(1318, 0.3); estela.emitir(obj.position, 30, 1.2, 1);
-      const p = m.aPantalla(obj.position); const b = document.createElement('div'); b.className = 'ev-flotante grande'; b.textContent = '🌟 ' + obj.userData.deseo.texto;
+      const p = m.aPantalla(obj.position); const b = document.createElement('div'); b.className = 'ev-flotante grande'; b.textContent = '🌟 ' + obj.userData.deseo.texto + '  — ' + nube.persona(obj.userData.deseo.autor).nombre;
       b.style.left = Math.max(120, Math.min(window.innerWidth - 120, p.x)) + 'px'; b.style.top = Math.max(110, p.y + 40) + 'px';
       ui.appendChild(b); setTimeout(() => b.remove(), 3800);
     }
@@ -119,5 +150,5 @@ export function abrirPozo(cont, c) {
       if (x >= 1) { v.s.scale.setScalar(0.9); estela.emitir(p, 50, 1.5, 1); vuelos.splice(i, 1); }
     }
   });
-  return () => m.limpiar();
+  return () => { window.removeEventListener('nube-cambio', alCambiar); m.limpiar(); };
 }

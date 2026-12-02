@@ -11,6 +11,8 @@ import { RoomEnvironment } from '../lib/RoomEnvironment.js';
 import { Nieve, crearCielo, Fugaces, Fuegos, Confeti, TEX_PUNTO } from './particulas.js';
 import { Muneco } from './muneco.js';
 import { TOTAL_BOLAS } from './fecha.js';
+import { crearAdorno } from './adornos.js';
+import { FOLLAJES, LUCES, GUIRNALDAS, MATERAS, TAMANOS, ARBOL_DEF, X2 } from './arboles.js';
 
 // ---------- Forma del árbol: 7 pisos de ramas ----------
 const PISOS = 7, Y0 = 0.75, PASO = 0.68, ALTO_PISO = 1.55, R0 = 2.3;
@@ -106,17 +108,26 @@ export class Escena {
     this.cam = { az: 0, el: 0, zoom: 1, azObj: 0, elObj: 0, zoomObj: 1, quieto: 0 };
     this.crearTrineo();
     this.crearVelitasDeco();
+    this.crearSegundoArbol();
 
     this.nieve = new Nieve(this.escena, this.calidad === 'alta' ? 900 : 450);
     this.fugaces = new Fugaces(this.escena);
     this.fuegos = new Fuegos(this.escena, (lejos) => this.op.alBoom && this.op.alBoom(lejos));
     this.confeti = new Confeti(this.escena);
     this.muneco = new Muneco(this.escena, {
-      decir: (a) => this.op.alDecir && this.op.alDecir(a),
+      decir: (a) => this.op.alDecir && this.op.alDecir(a, 1),
       confeti: (p) => this.confeti.lanzar(p, 60, 3),
       lanzar: (p) => this.lanzarRegaloMuneco(p)
     });
+    this.muneco2 = new Muneco(this.escena, {
+      decir: (a) => this.op.alDecir && this.op.alDecir(a, 2),
+      confeti: (p) => this.confeti.lanzar(p, 60, 3),
+      lanzar: (p) => this.lanzarRegaloMuneco(p)
+    }, { cx: X2, angulo: Math.PI * 1.5 });
     this.regalosVolando = [];
+    this.vx = 0; this.vxObj = 0; this.vz = 1; this.vzObj = 1; this.zoomAmbos = 2; this.vista = 'alejita'; this.giroPausa = false;
+    this.cfgArbol = { alejita: null, monito: null };
+    this.aplicarArbol('alejita', {}); this.aplicarArbol('monito', {});
     this.fiesta = false;
     this.animaciones = [];   // animaciones por tiempo (aparición de bolas, estrella...)
 
@@ -153,8 +164,10 @@ export class Escena {
     }
   }
 
-  crearArbol() {
-    const r = azar(42);
+  crearArbol() { this.partes1 = this.crearArbolEn(this.arbol, 42); }
+
+  crearArbolEn(g, sem) {
+    const r = azar(sem);
     const mat = new THREE.MeshStandardMaterial({ color: 0x0e5a2a, roughness: 0.8, flatShading: true, envMapIntensity: 0.25 });
     for (let i = 0; i < PISOS; i++) {
       const geo = new THREE.ConeGeometry(pisoR(i), ALTO_PISO, 30, 3);
@@ -173,7 +186,7 @@ export class Escena {
       const piso = new THREE.Mesh(geo, mat);
       piso.position.y = pisoY(i) + ALTO_PISO / 2;
       piso.rotation.y = i * 0.4;
-      this.arbol.add(piso);
+      g.add(piso);
     }
     // Agujas (detalle de ramitas)
     const n = this.calidad === 'alta' ? 650 : 300;
@@ -186,15 +199,15 @@ export class Escena {
       o.updateMatrix(); agujas.setMatrixAt(i, o.matrix);
       agujas.setColorAt(i, col.setHSL(0.36 + r() * 0.04, 0.7, 0.18 + r() * 0.12));
     }
-    this.arbol.add(agujas);
+    g.add(agujas);
     // Tronco y matera
     const tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.9, 12), new THREE.MeshStandardMaterial({ color: 0x5b3a1e, roughness: 0.9 }));
-    tronco.position.y = 0.45; this.arbol.add(tronco);
+    tronco.position.y = 0.45; g.add(tronco);
     const matera = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.42, 0.5, 20), new THREE.MeshStandardMaterial({ color: 0xb3122e, metalness: 0.3, roughness: 0.4 }));
-    matera.position.y = 0.25; this.arbol.add(matera);
+    matera.position.y = 0.25; g.add(matera);
     const borde = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 8, 24), new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.9, roughness: 0.2 }));
-    borde.rotation.x = Math.PI / 2; borde.position.y = 0.5; this.arbol.add(borde);
-    // Guirnalda dorada en espiral
+    borde.rotation.x = Math.PI / 2; borde.position.y = 0.5; g.add(borde);
+    // Guirnalda en espiral
     const pts = [];
     for (let i = 0; i <= 220; i++) {
       const f = i / 220, y = Y0 + 0.35 + f * (PUNTA_Y - Y0 - 0.9), ang = f * Math.PI * 2 * 4.2;
@@ -202,7 +215,8 @@ export class Escena {
     }
     const guirnalda = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.03, 6, false),
       new THREE.MeshStandardMaterial({ color: 0xffcf4a, metalness: 0.95, roughness: 0.2, emissive: 0x442200 }));
-    this.arbol.add(guirnalda);
+    g.add(guirnalda);
+    return { follaje: mat, agujas, matera, borde, guirnalda: guirnalda.material, semilla: sem };
   }
 
   crearLuces() {
@@ -321,6 +335,99 @@ export class Escena {
     this.regalosVolando.push({ g, desde: desde.clone(), destino, t: 0, vida: 3.2 });
   }
 
+
+
+  // ---------------- el árbol del Monito ----------------
+  crearSegundoArbol() {
+    this.arbol2 = new THREE.Group(); this.arbol2.position.x = X2; this.escena.add(this.arbol2);
+    this.partes2 = this.crearArbolEn(this.arbol2, 77);
+    // luces (todas encendidas)
+    this.nLuces2 = 150;
+    this.luces2 = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false }), this.nLuces2);
+    const o = new THREE.Object3D();
+    for (let i = 0; i < this.nLuces2; i++) {
+      const f = i / this.nLuces2, y = Y0 + 0.25 + f * (PUNTA_Y - Y0 - 0.7), ang = f * Math.PI * 2 * 6.3 + 0.4, rad = radioEn(y) * 0.9 + 0.08;
+      o.position.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad); o.updateMatrix();
+      this.luces2.setMatrixAt(i, o.matrix); this.luces2.setColorAt(i, new THREE.Color(0xffffff));
+    }
+    this.arbol2.add(this.luces2);
+    this.coloresLuces2 = LUCES[0].c.map(c => new THREE.Color(c));
+    // estrella de la punta
+    const e = new THREE.Mesh(this.estrella.geometry, new THREE.MeshStandardMaterial({ color: 0xffd34d, metalness: 0.85, roughness: 0.2, emissive: 0xffb000, emissiveIntensity: 2 }));
+    e.position.y = PUNTA_Y + 0.3; this.estrella2 = e; this.arbol2.add(e);
+    const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_PUNTO, color: 0xffd27a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+    h.scale.set(3, 3, 1); h.position.copy(e.position); this.arbol2.add(h);
+    this.luzCalida2 = new THREE.PointLight(0xffb366, 18, 12, 2); this.luzCalida2.position.set(X2, 3, 3); this.escena.add(this.luzCalida2);
+    // suelo extra y regalos del Monito
+    const sombra = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), new THREE.MeshBasicMaterial({ color: 0x223355, transparent: true, opacity: 0.35, depthWrite: false }));
+    sombra.rotation.x = -Math.PI / 2; sombra.position.set(X2, 0.01, 0); this.escena.add(sombra);
+    [[1.1, 1.5, 0.5, 0x3a86ff, 0xffd166], [-1.2, 1.3, 0.42, 0xffd166, 0x3a86ff], [0.1, 2.0, 0.36, 0xffffff, 0xd62839], [1.7, 0.4, 0.4, 0x1b7f3b, 0xffffff]].forEach(([x, z, sz, c1, c2], i) => {
+      const g = this.crearCaja(sz, c1, c2); g.position.set(X2 + x, sz / 2, z); g.rotation.y = i * 0.7; g.traverse(m => m.userData.regalo = true); this.escena.add(g); this.regalos.push(g);
+    });
+    this.adornos = { alejita: new THREE.Group(), monito: new THREE.Group() };
+    this.arbol.add(this.adornos.alejita); this.arbol2.add(this.adornos.monito);
+  }
+
+  /** Pone el árbol de 'quien' ('alejita' | 'monito') como lo decoró esa persona. */
+  aplicarArbol(quien, cfg) {
+    if (!this.adornos) return;
+    const c = { ...ARBOL_DEF[quien], ...(cfg || {}) }; c.muneca = { ...ARBOL_DEF[quien].muneca, ...((cfg && cfg.muneca) || {}) };
+    this.cfgArbol[quien] = c;
+    const esA = quien === 'alejita', g = esA ? this.arbol : this.arbol2, P = esA ? this.partes1 : this.partes2, dona = esA ? this.muneco : this.muneco2;
+    const F = FOLLAJES[c.verde] || FOLLAJES[0], tam = (TAMANOS[c.tam] || TAMANOS[2]).v;
+    P.follaje.color.setHex(F.c);
+    // agujas
+    const r = azar(P.semilla + 5), col = new THREE.Color(), n = P.agujas.count;
+    for (let i = 0; i < n; i++) {
+      if (!F.a) col.setHSL(0.36 + r() * 0.04, 0.7, 0.18 + r() * 0.12); else { col.setHex(F.a); col.offsetHSL(0, 0, (r() - 0.5) * 0.14 - 0.05); }
+      P.agujas.setColorAt(i, col);
+    }
+    P.agujas.instanceColor.needsUpdate = true;
+    P.guirnalda.color.setHex(GUIRNALDAS[c.guirnalda] ?? GUIRNALDAS[0]);
+    P.matera.material.color.setHex(MATERAS[c.matera] ?? MATERAS[0]);
+    g.scale.setScalar(tam);
+    const pal = (LUCES[c.luces] || LUCES[0]).c.map(x => new THREE.Color(x));
+    if (esA) { this.coloresLuces = pal; this.yEstrella = (PUNTA_Y + 0.3) * tam; this.grupoEstrella.scale.setScalar(tam); if (this.grupoEstrella.visible && this.estrellaEncendida) this.grupoEstrella.position.y = this.yEstrella; }
+    else this.coloresLuces2 = pal;
+    // figuritas
+    const ag = this.adornos[quien];
+    [...ag.children].forEach(o => { ag.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); });
+    (c.adornos || []).forEach(a => {
+      const o = crearAdorno(a.t); if (!o) return;
+      o.position.set(a.x, a.y, a.z); o.rotation.y = Math.atan2(a.x, a.z); ag.add(o);
+    });
+    // muñequita
+    dona.pintar(c.muneca.ropa, c.muneca.extra); dona.k = Math.max(1, tam);
+  }
+
+  /** Qué árbol se ve: 'alejita', 'monito' o 'ambos'. */
+  verArbol(cual) {
+    this.vista = cual;
+    const tam = q => (TAMANOS[(this.cfgArbol[q] || ARBOL_DEF[q]).tam] || TAMANOS[2]).v;
+    if (cual === 'alejita') { this.vxObj = 0; this.vzObj = Math.max(1, tam('alejita') * 0.95); }
+    else if (cual === 'monito') { this.vxObj = X2; this.vzObj = Math.max(1, tam('monito') * 0.95); }
+    else { this.vxObj = X2 / 2; this.vzObj = this.zoomAmbos; }
+    this.cam.quieto = 0;
+  }
+
+  /** Toque sobre un árbol al decorarlo: dice qué hacer (colgar aquí o quitar la figurita). */
+  puntoEnArbol(quien, x, y) {
+    const g = quien === 'alejita' ? this.arbol : this.arbol2;
+    const v = new THREE.Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+    this.raycaster.setFromCamera(v, this.camara);
+    const hits = this.raycaster.intersectObject(g, true);
+    for (const h of hits) {
+      let o = h.object, esAd = false;
+      while (o) { if (o.userData && o.userData.adorno && o.parent === this.adornos[quien]) { esAd = true; break; } o = o.parent; }
+      if (esAd) return { accion: 'quitar', indice: this.adornos[quien].children.indexOf(o) };
+      if (h.object.userData.bola !== undefined || h.object === this.luces) continue;
+      const l = g.worldToLocal(h.point.clone());
+      if (l.y < 0.9 || l.y > PUNTA_Y - 0.3) return null;
+      const k = 1.03; l.x *= k; l.z *= k;
+      return { accion: 'poner', x: +l.x.toFixed(3), y: +l.y.toFixed(3), z: +l.z.toFixed(3) };
+    }
+    return null;
+  }
 
   // ---------------- Papá Noel y su trineo ----------------
   crearTrineo() {
@@ -457,7 +564,9 @@ export class Escena {
     const asp = w / h; this.camara.aspect = asp;
     const tanV = Math.tan(THREE.MathUtils.degToRad(this.camara.fov / 2));
     const dist = Math.max(4.3 / tanV, 3.0 / (tanV * asp));
-    this.objetivo.set(0, asp < 0.8 ? 2.75 : 3.0, 0);
+    this.objetivo.set(this.vx || 0, asp < 0.8 ? 2.75 : 3.0, 0);
+    const necesario = Math.max(4.7 / tanV, (X2 / 2 + 3.3) / (tanV * asp));
+    this.zoomAmbos = Math.max(1.2, necesario / dist);
     this.camBase = { dist: Math.hypot(dist, 4.2 - this.objetivo.y), el: Math.atan2(4.2 - this.objetivo.y, dist) };
     this.colocarCamara();
     this.camara.updateProjectionMatrix();
@@ -465,7 +574,7 @@ export class Escena {
   // Cámara orbital alrededor del árbol (girar, inclinar y acercar)
   colocarCamara() {
     if (!this.camBase || !this.cam) return;
-    const d = this.camBase.dist * this.cam.zoom, el = this.camBase.el + this.cam.el, az = this.cam.az;
+    const d = this.camBase.dist * this.cam.zoom * (this.vz || 1), el = this.camBase.el + this.cam.el, az = this.cam.az;
     this.camara.position.set(this.objetivo.x + Math.sin(az) * Math.cos(el) * d, this.objetivo.y + Math.sin(el) * d, this.objetivo.z + Math.cos(az) * Math.cos(el) * d);
     this.camara.lookAt(this.objetivo);
   }
@@ -544,14 +653,15 @@ export class Escena {
   tocar(x, y) {
     const v = new THREE.Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(v, this.camara);
-    const objetos = [...this.muneco.grupo.children, ...this.bolas.filter(b => b.visible), this.grupoEstrella, ...this.regalos];
+    const objetos = [...this.muneco.grupo.children, ...this.muneco2.grupo.children, ...this.bolas.filter(b => b.visible), this.grupoEstrella, ...this.regalos];
     if (this.cajaEscondida.visible) objetos.push(this.cajaEscondida);
     if (this.trineo.visible) objetos.push(this.trineo);
     const hits = this.raycaster.intersectObjects(objetos, true);
     for (const h of hits) {
       let o = h.object;
       if (!o.visible) continue;
-      if (this.muneco.esMio(o)) return { tipo: 'muneco' };
+      if (this.muneco.esMio(o)) return { tipo: 'muneco', cual: 1 };
+      if (this.muneco2.esMio(o)) return { tipo: 'muneco', cual: 2 };
       if (o.userData.bola !== undefined) return { tipo: 'bola', k: o.userData.bola, objeto: this.bolas[o.userData.bola] };
       if (o.userData.estrella && this.grupoEstrella.visible) return { tipo: 'estrella' };
       if (o.userData.escondido) return { tipo: 'escondido', id: o.userData.escondido };
@@ -584,9 +694,10 @@ export class Escena {
       if (x >= 1) { this.animaciones.splice(i, 1); a.fin && a.fin(); }
     }
     // giro del árbol (suave + automático)
-    this.giroObjetivo += dt * 0.06;
+    if (!this.giroPausa) this.giroObjetivo += dt * 0.06;
     this.giro += (this.giroObjetivo - this.giro) * Math.min(1, dt * 5);
-    this.arbol.rotation.y = this.giro;
+    this.arbol.rotation.y = this.giro; this.arbol2.rotation.y = this.giro * 0.8 + 1.1;
+    { const kv = Math.min(1, dt * 3); this.vx += (this.vxObj - this.vx) * kv; this.vz += (this.vzObj - this.vz) * kv; this.objetivo.x = this.vx; }
     // cámara suave; si no la tocan en un rato, vuelve sola a su sitio
     const k = Math.min(1, dt * 5), cm = this.cam;
     cm.quieto += dt; if (cm.quieto > 25) { cm.elObj *= 1 - dt * 0.5; cm.zoomObj += (1 - cm.zoomObj) * dt * 0.5; }
@@ -613,6 +724,15 @@ export class Escena {
     }
     this.luces.instanceColor.needsUpdate = true;
     this.luzCalida.intensity = 6 + 14 * this.fraccionMostrada + Math.sin(t * 3) * 1.2;
+    // luces del árbol del Monito
+    for (let i = 0; i < this.nLuces2; i++) {
+      const base = this.coloresLuces2[i % this.coloresLuces2.length];
+      c.copy(base).multiplyScalar(1.4 + 1.2 * (0.5 + 0.5 * Math.sin(t * (2 + (i % 5)) + i * 1.7)));
+      this.luces2.setColorAt(i, c);
+    }
+    this.luces2.instanceColor.needsUpdate = true;
+    this.luzCalida2.intensity = 18 + Math.sin(t * 3 + 1) * 1.2;
+    this.estrella2.rotation.y += dt * 0.8;
 
     // estrella
     if (this.estrellaEncendida) {
@@ -633,6 +753,7 @@ export class Escena {
     }
 
     this.muneco.actualizar(dt, t, this.fiesta);
+    this.muneco2.actualizar(dt, t, this.fiesta);
     this.nieve.actualizar(dt, t);
     this.fugaces.actualizar(dt);
     this.fuegos.actualizar(dt);
