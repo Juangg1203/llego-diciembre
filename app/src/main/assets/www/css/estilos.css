@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .hoja { width: 100%; max-width: 620px; max-height: 74vh; overflow-y: auto; touch-action: pan-y; padding: 14px 16px 18px;
   background: var(--vidrio); border: 2px solid rgba(255, 209, 102, .5); border-bottom: 0; border-radius: 24px 24px 0 0;
   box-shadow: 0 -10px 40px rgba(0, 0, 0, .5); backdrop-filter: blur(10px); user-select: text; -webkit-user-select: text; }
-.hoja header { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -14px; padding: 4px 0 8px; background: transparent; }
+.hoja header { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -14px; z-index: 5; margin: -14px -16px 0; padding: 14px 16px 8px; background: #0c1234; border-radius: 22px 22px 0 0; }
 .hoja h3 { margin: 0; font-family: Georgia, serif; color: var(--oro); font-size: 21px; }
 .hoja h4 { margin: 16px 0 8px; color: var(--oro); }
 .cerrar { width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .12); font-size: 16px; }
