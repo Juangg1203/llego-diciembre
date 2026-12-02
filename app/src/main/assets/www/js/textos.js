@@ -209,6 +209,8 @@ export const TXT_ENERO = {
     'No olvides todo lo que lograste el año pasado. Llegaste hasta aquí con tu esfuerzo, y eso dice mucho de ti. ' +
     'Ahora te toca disfrutar el camino, equivocarte sin miedo y celebrar cada pasito.\n\n' +
     'Aquí sigo, por si necesitas hablar, desahogarte o reírte un rato.\n\n' +
+    'Espero que este año no te presiones por nada y que todo fluya mucho. Que sea el mejor año, que logres muchas cositas ' +
+    'y que seas la mujer más feliz. Y espero que este año hagas muchas cosas más por contar.\n\n' +
     '¡Que este año sea el tuyo! ✨',
   firma: 'Con cariño, el Monito.'
 };
