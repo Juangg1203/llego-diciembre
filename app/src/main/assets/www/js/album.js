@@ -4,6 +4,7 @@
 //  Las fotos se guardan en el celular (IndexedDB).
 // ==========================================================
 import { archivos, reducirFoto } from './estado.js';
+import * as nube from './nube.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MARCOS = ['rosa', 'rojo', 'rosa2', 'verde', 'oro', 'plata'];
@@ -12,9 +13,10 @@ const ADORNOS = ['🎄', '❄️', '⭐', '🎁', '🔔', '🌻'];
 export function abrirAlbum(cont, c) {
   const raiz = document.createElement('div'); raiz.className = 'album'; cont.appendChild(raiz);
   raiz.innerHTML = `
-    <div class="album-cab"><h2>📷 Álbum de recuerdos</h2><p>Cada foto puede guardar un mensaje. Todo queda guardado en este celular.</p>
+    <div class="album-cab"><h2>📷 Álbum de recuerdos</h2><p>Cada foto puede guardar un mensaje. <span id="albEstado">Todo queda guardado en este celular.</span></p>
       <div class="fila"><label class="btn-oro">➕ Agregar fotos<input type="file" accept="image/*" multiple hidden></label>
-      <button class="btn-sec" id="albPresentar">▶️ Presentación</button></div></div>
+      <button class="btn-sec" id="albPresentar">▶️ Presentación</button></div>
+      <div class="fila"><button class="btn-sec" id="albCompartir">👥 Compartir con otra persona</button></div></div>
     <div class="album-grilla" id="albGrilla"></div>`;
   const grilla = raiz.querySelector('#albGrilla');
   let fotos = [], urls = [];
@@ -58,14 +60,14 @@ export function abrirAlbum(cont, c) {
       if (a === 'sig') { v.remove(); ver((i + 1) % fotos.length); }
       if (a === 'editar') {
         if (ta.classList.contains('oculto')) { ta.classList.remove('oculto'); ta.focus(); b.textContent = '💾 Guardar'; return; }
-        f.mensaje = ta.value.trim();
-        await archivos.actualizar('fotos', f);
+        f.mensaje = ta.value.trim(); f.mod = Date.now();
+        await archivos.actualizar('fotos', f); nube.editar(f).catch(() => {});
         v.querySelector('.msj').innerHTML = f.mensaje ? esc(f.mensaje) : '<i>Sin mensaje todavía</i>';
         ta.classList.add('oculto'); b.textContent = '✏️ Mensaje'; c.avisar('Recuerdo guardado 💛');
       }
       if (a === 'borrar') {
         if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = '¿Borrar?'; setTimeout(() => { b.textContent = '🗑️'; delete b.dataset.seguro; }, 2500); return; }
-        await archivos.borrar('fotos', f.id); v.remove(); pintar(); c.avisar('Foto quitada');
+        await archivos.borrar('fotos', f.id); if (f.nube) nube.borrar(f.nube).catch(() => {}); v.remove(); pintar(); c.avisar('Foto quitada');
       }
     });
   }
@@ -75,7 +77,7 @@ export function abrirAlbum(cont, c) {
     c.avisar('Guardando fotos…');
     let ok = 0;
     for (const f of lista) { try { await archivos.agregar('fotos', { blob: await reducirFoto(f), fecha: Date.now(), mensaje: '' }); ok++; } catch (err) { /* foto dañada */ } }
-    e.target.value = ''; await pintar();
+    e.target.value = ''; await pintar(); sincronizar();
     c.avisar(ok ? `¡${ok} ${ok === 1 ? 'foto guardada' : 'fotos guardadas'}! 📷` : 'No se pudo leer esa foto');
     c.efectos.magia();
   };
@@ -99,6 +101,41 @@ export function abrirAlbum(cont, c) {
     p._musica = musica;
   };
 
-  pintar();
-  return () => { if (pres) clearInterval(pres); const p = raiz.querySelector('.album-pres'); if (p && p._musica) p._musica.detener(); limpiarUrls(); };
+  // ----- Compartir con otra persona -----
+  const estado = raiz.querySelector('#albEstado'), btnComp = raiz.querySelector('#albCompartir');
+  const pintarEstado = (t) => {
+    estado.textContent = nube.conectado() ? (t || '👥 Álbum compartido: lo que agregues le llega a la otra persona.') : 'Todo queda guardado en este celular.';
+    btnComp.textContent = nube.conectado() ? '👥 Álbum compartido ✓' : '👥 Compartir con otra persona';
+  };
+  async function sincronizar(avisar) {
+    if (!nube.conectado()) return;
+    try {
+      if (await nube.sincronizar()) { if (!raiz.querySelector('.album-ver, .album-pres')) await pintar(); if (avisar) c.avisar('Álbum al día 💛'); }
+      pintarEstado();
+    } catch (err) { pintarEstado('⚠️ Sin conexión: se actualizará cuando vuelva internet.'); }
+  }
+  btnComp.onclick = () => {
+    const v = document.createElement('div'); v.className = 'album-ver'; raiz.appendChild(v);
+    const con = nube.conectado();
+    v.innerHTML = `<div class="comparte"><h3>👥 Álbum compartido</h3>
+      ${con ? `<p>Este álbum está compartido. Para que otra persona vea las mismas fotos, debe escribir el mismo código en su celular.</p><p class="codigo">${esc(nube.codigoGuardado())}</p>`
+            : `<p>Escriban <b>el mismo código secreto</b> en los dos celulares (una frase de 3 o 4 palabras que solo ustedes sepan). Las fotos se sincronizan por internet.</p>
+               <input type="text" id="albCodigo" maxlength="60" placeholder="ej: girasol pankeke arandano ventarron" autocomplete="off">`}
+      <div class="fila">${con ? '<button class="btn-sec" data-a="salir">Dejar de compartir</button>' : '<button class="btn-oro" data-a="ir">Conectar</button>'}
+      <button class="btn-sec" data-a="cerrar">Cerrar</button></div></div>`;
+    v.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+      const a = b.dataset.a;
+      if (a === 'cerrar') v.remove();
+      if (a === 'salir') { nube.desconectar(); pintarEstado(); v.remove(); c.avisar('Ya no se comparte. Tus fotos siguen en este celular.'); }
+      if (a === 'ir') {
+        b.disabled = true; b.textContent = 'Conectando…';
+        try { await nube.conectar(v.querySelector('#albCodigo').value); v.remove(); pintarEstado(); c.avisar('¡Conectado! Sincronizando…'); await sincronizar(true); }
+        catch (err) { b.disabled = false; b.textContent = 'Conectar'; c.avisar(err.message || 'No se pudo conectar'); }
+      }
+    });
+  };
+
+  pintar(); pintarEstado(); sincronizar(false);
+  const reloj = setInterval(() => sincronizar(false), 10000);
+  return () => { clearInterval(reloj); if (pres) clearInterval(pres); const p = raiz.querySelector('.album-pres'); if (p && p._musica) p._musica.detener(); limpiarUrls(); };
 }

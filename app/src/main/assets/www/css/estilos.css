@@ -431,3 +431,10 @@ label.btn-sec small { opacity: .75; font-weight: 600; }
   background: linear-gradient(135deg, #fff1f7, #ffd6e8); color: #4a0f2c; border: 2px dashed var(--rosa2); }
 .cupon i { font-style: normal; font-size: 30px; }
 .cupon b { display: block; font-size: 15px; } .cupon small { display: block; margin-top: 3px; font-size: 13px; opacity: .85; line-height: 1.35; }
+
+/* álbum compartido */
+.comparte { width: min(92vw, 420px); padding: 18px; border-radius: 20px; text-align: center; background: linear-gradient(180deg, rgba(22,36,107,.96), rgba(10,16,50,.98)); border: 2px solid var(--rosa); }
+.comparte h3 { margin: 0 0 10px; color: #ffb3d1; font-family: Georgia, serif; font-size: 22px; } .comparte p { font-size: 15px; line-height: 1.45; margin: 0 0 10px; }
+.comparte input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.35); color: #fff; font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
+.comparte .codigo { font-weight: 800; color: var(--oro); word-break: break-word; }
+.album-cab #albEstado { display: block; margin-top: 2px; }
