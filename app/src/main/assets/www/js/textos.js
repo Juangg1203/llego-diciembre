@@ -189,8 +189,9 @@ export const TXT_REGALO = {
 export const TXT_NAVIDAD = {
   titulo: '¡FELIZ NAVIDAD, {nombre}! 🎄',
   mensaje: 'Hoy el arbolito está completo, la estrella brilla y diciembre llegó a su punto más bonito. ' +
-    'Que este día esté lleno de buena comida, abrazos de los que se quedan y risas con la gente que quieres. ' +
-    'Gracias por dejar que este pedacito de Navidad fuera tuyo.'
+    'Espero pasar más Navidades compartiendo contigo, como la buena amiga que eres. ' +
+    'Mereces todo lo bonito que te pase, y que esta Navidad comas mucho buñuelo y natilla, jajaja. 🥣' +
+    ' Gracias por dejar que este pedacito de Navidad fuera tuyo.'
 };
 
 export const TXT_DESPEDIDA = {
