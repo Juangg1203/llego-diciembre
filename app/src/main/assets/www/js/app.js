@@ -712,6 +712,9 @@ async function iniciar() {
   window.addEventListener('nube-cambio', ev => { if (ev.detail && ev.detail.col === 'marcadores') pintarJuegos(); });
   window.addEventListener('nube-cambio', ev => { if (ev.detail && ev.detail.col === 'arboles' && !decorando()) { verArboles(); avisar('🎄 Cambió un árbol'); } });
   document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => { if (!escena) return; escena.verArbol(b.dataset.vista); efectos.pop(); document.querySelectorAll('[data-vista]').forEach(x => x.classList.toggle('on', x === b)); });
+  window.addEventListener('vista-arbol', ev => document.querySelectorAll('[data-vista]').forEach(x => x.classList.toggle('on', x.dataset.vista === ev.detail)));
+  const bd = document.getElementById('btnDecorar');
+  if (bd) bd.onclick = () => { efectos.pop(); if (escena) abrirDecorador(escena, avisar, efectos); else avisar('Tu celular no pudo mostrar el 3D.'); };
   // los dos celulares se ponen al día cada pocos segundos
   const ponerAlDia = () => { if (nube.conectado()) nube.sincronizarTodo().catch(() => {}); };
   setTimeout(ponerAlDia, 2500); setInterval(ponerAlDia, 8000);

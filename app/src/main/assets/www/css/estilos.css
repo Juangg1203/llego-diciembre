@@ -542,3 +542,5 @@ label.btn-sec small { opacity: .75; font-weight: 600; }
 .rg-det { margin-top: 14px; font-size: 14px; opacity: .8; }
 .rg-rollo .cinta { position: absolute; left: -6px; right: -6px; top: -8px; height: 14px; border-radius: 8px; background: linear-gradient(180deg, #ff9ccb, #d6336c); box-shadow: 0 3px 6px rgba(0,0,0,.4); z-index: 2; }
 .uvas { background: linear-gradient(180deg, #1a2468, #0c1234) !important; border: 2px solid var(--oro) !important; z-index: 6; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+
+.vista-arboles .decorar { padding: 8px 18px; font-size: 14px; background: linear-gradient(180deg, #ffd166, #e0a400); color: #4a2400; border-color: #fff; box-shadow: 0 4px 14px rgba(255, 209, 102, .5); }

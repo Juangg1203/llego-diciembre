@@ -408,6 +408,7 @@ export class Escena {
     else if (cual === 'monito') { this.vxObj = X2; this.vzObj = Math.max(1, tam('monito') * 0.95); }
     else { this.vxObj = X2 / 2; this.vzObj = this.zoomAmbos; }
     this.cam.quieto = 0;
+    try { window.dispatchEvent(new CustomEvent('vista-arbol', { detail: cual })); } catch (e) { /* nada */ }
   }
 
   /** Toque sobre un árbol al decorarlo: dice qué hacer (colgar aquí o quitar la figurita). */
