@@ -6,6 +6,7 @@
 //  del celular ni de internet.
 // ==========================================================
 
+export const PRUEBA = false;   // solo la versión de prueba la pone en true
 export const ZONA = 'America/Bogota';
 const DESFASE_MS = -5 * 60 * 60 * 1000; // UTC-5
 export const TOTAL_BOLAS = 25;          // el 25 de diciembre el árbol queda completo

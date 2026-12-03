@@ -1,6 +1,6 @@
 // ==========================================================
 //  figuras.js — Figuras 3D para el grado y las velitas:
-//  oso de peluche graduado, ramo de rosas, globo terráqueo
+//  birrete, ramo de rosas, globo terráqueo
 //  (Negocios Internacionales) y bandera de Colombia.
 // ==========================================================
 import { THREE, mat } from './mini3d.js';
@@ -62,53 +62,18 @@ export function crearRamo(escala = 1) {
   return g;
 }
 
-/** Oso de peluche de graduación: birrete, banda negra con flecos dorados y lazo. Sentado, ~2 de alto. */
-export function crearOso(escala = 1) {
+/** Birrete de graduación con borla dorada. g.userData.borla se puede mecer. */
+export function crearBirrete(escala = 1) {
   const g = new THREE.Group();
-  const pelo = 0x9a5a2c, claro = 0xf1dcc0;
-  const cuerpo = esf(0.62, pelo); cuerpo.scale.set(1, 1.08, 0.9); cuerpo.position.y = 0.72; g.add(cuerpo);
-  const panza = esf(0.4, claro); panza.scale.set(1, 1.05, 0.5); panza.position.set(0, 0.7, 0.4); g.add(panza);
-  // patas de abajo (sentado)
-  [-1, 1].forEach(s => {
-    const pata = esf(0.27, pelo); pata.scale.set(1, 0.85, 1.3); pata.position.set(s * 0.38, 0.2, 0.42); g.add(pata);
-    const planta = esf(0.17, claro); planta.scale.set(1, 0.9, 0.3); planta.position.set(s * 0.38, 0.22, 0.7); g.add(planta);
-    // brazos
-    const brazo = esf(0.2, pelo); brazo.scale.set(0.8, 1.45, 0.8); brazo.position.set(s * 0.68, 0.88, 0.14); brazo.rotation.z = s * -0.45; g.add(brazo);
-  });
-  // cabeza
-  const cab = new THREE.Group(); cab.position.y = 1.62; g.add(cab);
-  const craneo = esf(0.52, pelo); craneo.scale.set(1.05, 0.95, 0.95); cab.add(craneo);
-  [-1, 1].forEach(s => {
-    const oreja = esf(0.19, pelo); oreja.position.set(s * 0.4, 0.38, -0.02); cab.add(oreja);
-    const dentro = esf(0.11, 0xe9a6a0); dentro.position.set(s * 0.4, 0.38, 0.1); dentro.scale.z = 0.5; cab.add(dentro);
-    const ojo = esf(0.055, 0x120a06, { r: 0.2 }); ojo.position.set(s * 0.19, 0.08, 0.46); cab.add(ojo);
-    const brillito = esf(0.016, 0xffffff, { r: 0.1, e: 0xffffff, ei: 1 }); brillito.position.set(s * 0.19 + 0.015, 0.1, 0.5); cab.add(brillito);
-    const mejilla = esf(0.07, 0xff9fb8, { e: 0xff9fb8, ei: 0.15 }); mejilla.scale.set(1, 0.6, 0.3); mejilla.position.set(s * 0.33, -0.08, 0.4); cab.add(mejilla);
-  });
-  const hocico = esf(0.23, claro); hocico.scale.set(1.15, 0.85, 0.95); hocico.position.set(0, -0.12, 0.38); cab.add(hocico);
-  const nariz = esf(0.07, 0x120a06, { r: 0.25 }); nariz.scale.set(1.3, 0.85, 0.9); nariz.position.set(0, -0.03, 0.6); cab.add(nariz);
-  const boca = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.008, 6, 12, Math.PI), mat(0x120a06)); boca.position.set(0, -0.14, 0.58); boca.rotation.z = Math.PI; cab.add(boca);
-  // banda negra con flecos dorados (cruzada en el pecho)
-  const negro = mat(0x15151c, { r: 0.6 }), oro = mat(0xd9aa3a, { m: 0.8, r: 0.35 });
-  [-1, 1].forEach(s => {
-    const banda = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.15, 0.05), negro); banda.position.set(s * 0.24, 0.8, 0.52); banda.rotation.z = s * -0.07; banda.rotation.x = -0.15; g.add(banda);
-    for (let i = 0; i < 6; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.16, 0.012), oro); f.position.set(s * 0.24 + (i - 2.5) * 0.028 + s * 0.02, 0.17, 0.56); g.add(f); }
-    const borde = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.018, 0.058), oro); borde.position.set(s * 0.24 + s * 0.02, 0.25, 0.53); g.add(borde);
-  });
-  // lazo claro en el cuello
-  const lazoM = mat(0xf6dfc3, { r: 0.5 });
-  const nudo = esf(0.06, 0xf6dfc3, { r: 0.5 }); nudo.position.set(0, 1.2, 0.5); g.add(nudo);
-  [-1, 1].forEach(s => { const ala = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 4), lazoM); ala.rotation.z = s * Math.PI / 2; ala.position.set(s * 0.14, 1.2, 0.5); g.add(ala); });
-  // birrete (se puede lanzar)
-  const birrete = new THREE.Group(); birrete.position.set(0, 0.5, 0); birrete.rotation.z = 0.12; cab.add(birrete);
-  const tabla = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.045, 0.95), negro); tabla.position.y = 0.07; birrete.add(tabla);
-  const gorro = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.38, 0.22, 20), negro); gorro.position.y = -0.06; birrete.add(gorro);
-  const boton = esf(0.04, 0xffd166, { m: 1, r: 0.25 }); boton.position.y = 0.11; birrete.add(boton);
-  const cordon = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.46, 6), oro); cordon.rotation.z = Math.PI / 2; cordon.position.set(0.23, 0.095, 0); birrete.add(cordon);
-  const borla = new THREE.Group(); borla.position.set(0.47, 0.09, 0); birrete.add(borla);
-  const hilo = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.22, 6), oro); hilo.position.y = -0.11; borla.add(hilo);
-  const pompon = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.2, 10), oro); pompon.position.y = -0.28; pompon.rotation.x = Math.PI; borla.add(pompon);
-  g.userData = { cabeza: cab, birrete, borla, baseBirrete: birrete.position.clone() };
+  const negro = mat(0x15151c, { r: 0.55 }), oro = mat(0xffd166, { m: 1, r: 0.25 });
+  const tabla = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.07, 1.7), negro); g.add(tabla);
+  const gorro = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.5, 28), negro); gorro.position.y = -0.27; g.add(gorro);
+  const boton = esf(0.07, 0xffd166, { m: 1, r: 0.25 }); boton.position.y = 0.06; g.add(boton);
+  const cordon = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.85, 6), oro); cordon.rotation.z = Math.PI / 2; cordon.position.set(0.42, 0.05, 0); g.add(cordon);
+  const borla = new THREE.Group(); borla.position.set(0.84, 0.03, 0); g.add(borla);
+  const hilo = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), oro); hilo.position.y = -0.2; borla.add(hilo);
+  const pompon = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.32, 12), oro); pompon.position.y = -0.5; pompon.rotation.x = Math.PI; borla.add(pompon);
+  g.userData.borla = borla;
   g.scale.setScalar(escala);
   return g;
 }

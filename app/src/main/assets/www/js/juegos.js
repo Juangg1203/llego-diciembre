@@ -6,6 +6,8 @@
 // ==========================================================
 import { estado, guardar } from './estado.js';
 import * as nube from './nube.js';
+import { PRUEBA } from './fecha.js';
+import { TOTAL_ESCONDIDOS, CUPONES } from './textos.js';
 
 export const JUEGOS = [
   { id: 'atrapa', emoji: '🎁', nombre: 'Atrapa regalos', ayuda: 'Mueve el trineo con el dedo y atrapa los regalos. Las estrellas valen 5. ¡Cuidado con el carbón!', metas: [25, 55, 90] },
@@ -13,6 +15,18 @@ export const JUEGOS = [
   { id: 'nieve', emoji: '❄️', nombre: 'Guerra de nieve', ayuda: 'Toca a los muñecos de nieve y a los duendes para lanzarles una bola de nieve. ¡No le pegues a Papá Noel!', metas: [18, 32, 50] },
   { id: 'bolas', emoji: '🔴', nombre: 'Combina las bolas', ayuda: 'Desliza una bola hacia su vecina para cambiarlas. Junta 3 o más del mismo color. Tienes solo 20 movimientos.', metas: [1000, 2000, 3200] }
 ];
+
+/** Estrellas (0 a 3) que lleva Alejita en un juego. */
+export function estrellasDe(id) {
+  const j = JUEGOS.find(x => x.id === id), r = estado().juegos[id] || 0;
+  return j ? j.metas.filter(m => r >= m).length : 0;
+}
+/** Qué cupones ya ganó: [pedir lo que quiera, una salida, desayunito con flores]. */
+export function cuponesGanados() {
+  if (PRUEBA) return [true, true, true];
+  const e = JUEGOS.map(j => estrellasDe(j.id));
+  return [e.some(x => x >= 3), e.every(x => x >= 2), estado().escondidos.length >= TOTAL_ESCONDIDOS];
+}
 
 /** Mejor puntaje de cada persona en un juego (compartido entre los dos celulares). */
 export function marcadoresJuego(id) {
@@ -122,7 +136,9 @@ export function abrirJuego(id, cont, c) {
   function terminar(puntos) {
     jugando = false;
     const antes = record(), nuevo = puntos > antes;
+    const cuponesAntes = cuponesGanados();
     if (nuevo) { estado().juegos[id] = puntos; guardar(); }
+    const cuponNuevo = cuponesGanados().findIndex((v, i) => v && !cuponesAntes[i]);
     if (nube.yo() && puntos > 0) { const mio = (marcadoresJuego(id)[nube.yo()] || 0); if (puntos >= mio) nube.guardarDoc('marcadores', `${id}-${nube.yo()}`, { juego: id, puntos }); }
     const est = info.metas.filter(m => puntos >= m).length;
     c.efectos[est >= 2 ? 'fanfarria' : 'magia']();
@@ -130,6 +146,7 @@ export function abrirJuego(id, cont, c) {
       <h2>${puntos} puntos</h2><p>${nuevo ? '🏆 ¡Nuevo récord!' : `Tu récord: ${antes}`}</p>
       <p class="marcador">🏆 ${lineaMarcador(id)}</p>
       <p class="frase">${['¡Buen intento! Otra vez y sale.', '¡Muy bien!', '¡Excelente!', '¡Eres una campeona navideña!'][est]}</p>
+      ${cuponNuevo >= 0 ? `<p class="cupon-nuevo">🎟️ ¡Ganaste un cupón!<br><b>${CUPONES[cuponNuevo].titulo.replace('Cupón: ', '')}</b><br><small>Míralo en Correo → Mis cupones</small></p>` : ''}
       <button class="btn-oro grande" id="jOtra">Jugar otra vez</button><button class="btn-sec" id="jSalir">Volver</button></div>`;
     capaJ.classList.remove('oculto');
     if (est === 3) lluviaEmoji(cont);

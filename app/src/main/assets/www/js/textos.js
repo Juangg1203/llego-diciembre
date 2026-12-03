@@ -101,9 +101,9 @@ export const ESCONDIDOS = {
   emisora: '¡Sintonizaste la frecuencia secreta! 24.12 FM: la emisora de los que se quieren.'
 };
 export const CUPONES = [
-  { emoji: '🎁', titulo: 'Cupón: te debo lo que tú quieras pedir', texto: 'Este cupón vale por lo que tú quieras pedir. Tú eliges, el Monito cumple.' },
-  { emoji: '🌆', titulo: 'Cupón: una salida a donde tú quieras', texto: 'Este cupón vale por una salida a donde tú quieras. Tú escoges el lugar.' },
-  { emoji: '💐', titulo: 'Cupón: un desayunito con flores', texto: 'Este cupón vale por un desayunito con flores. Con mucho cariño, el Monito.' }
+  { emoji: '🎁', titulo: 'Cupón: te debo lo que tú quieras pedir', como: '⭐⭐⭐ en cualquier minijuego', texto: 'Este cupón vale por lo que tú quieras pedir. Tú eliges, el Monito cumple.' },
+  { emoji: '🌆', titulo: 'Cupón: una salida a donde tú quieras', como: '⭐⭐ en los 4 minijuegos', texto: 'Este cupón vale por una salida a donde tú quieras. Tú escoges el lugar.' },
+  { emoji: '💐', titulo: 'Cupón: un desayunito con flores', como: 'Encuentra los 5 regalos escondidos', texto: 'Este cupón vale por un desayunito con flores. Con mucho cariño, el Monito.' }
 ];
 export const TOTAL_ESCONDIDOS = Object.keys(ESCONDIDOS).length;
 
@@ -160,7 +160,7 @@ export const TXT_VELITAS = {
     'Por los k-dramas que nos faltan por ver 📺', 'Por tus girasoles, que nunca se marchiten 🌻', 'Por tu sonrisa, que alegra cualquier día 😊',
     'Para que no te presiones por nada y todo fluya 🍃', 'Por tu carrera en Negocios Internacionales: que el mundo sea tu oficina 🌎', 'Por las ganas de seguir, aunque cueste 💪',
     'Por la buena amiga que eres 🫶', 'Por mucho buñuelo y natilla esta Navidad 🍩', 'Por días tranquilos y noches de descanso 🌙',
-    'Por las conversaciones que nos hacen reír 💬', 'Por el ramo de rosas y el peluche que te esperan 🌹🧸', 'Por tus sueños, que se vayan cumpliendo uno a uno 🌠',
+    'Por las conversaciones que nos hacen reír 💬', 'Por el ramo de rosas que te espera 🌹', 'Por tus sueños, que se vayan cumpliendo uno a uno 🌠',
     'Por tus rosas favoritas: que siempre te regalen flores 🌹', 'Por que seas la mujer más feliz este año 💖'
   ]
 };
@@ -171,7 +171,7 @@ export const TXT_GRADO = {
     'en el que decidiste continuar, incluso cuando las cosas no eran fáciles.\n\n' +
     'Ahora eres toda una profesional en Negocios Internacionales: el mundo entero es tu oficina. 🌎\n\n' +
     '¡Este logro es tuyo y tienes muchísimas razones para sentirte orgullosa!\n\n' +
-    'Y como sé que te encantan las rosas, el Monito te tiene un ramo de rosas 🌹 y un peluche graduado 🧸 para celebrar contigo.'
+    'Y como sé que te encantan las rosas, el Monito te tiene un ramo de rosas 🌹 para celebrar contigo.'
 };
 
 export const TXT_FUTURO = {
@@ -191,7 +191,7 @@ export const TXT_FUTURO = {
     'Espero que puedas dedicarte a algo que te apasione dentro del mundo de los negocios, y no a lo que los demás te recomienden. ' +
     'Escoge aquello que te nazca del corazón, que te haga ilusión y que te permita levantarte cada día con ganas de seguir creciendo.\n\n' +
     'Confía en tus capacidades, disfruta cada etapa y nunca pienses que vas tarde. Cada persona tiene su propio tiempo y su propia historia.\n\n' +
-    'Ah, y como a ti te encantan las rosas, te tengo un ramo de rosas 🌹 y un peluche graduado 🧸 para cuando nos veamos, para que tengas algo con qué acordarte de este día.\n\n' +
+    'Ah, y como a ti te encantan las rosas, te tengo un ramo de rosas 🌹 para cuando nos veamos, para que tengas algo con qué acordarte de este día.\n\n' +
     '¡Felicitaciones por tu grado! Te mereces todo lo bueno que está por venir. ❤️',
   final: 'Y recuerda: lo mejor de tu historia todavía está por escribirse.'
 };
@@ -201,10 +201,11 @@ export const TXT_REGALO = {
   antes2: 'Este regalo no se puede abrir antes del 24 de diciembre.',
   momento: '¡LLEGÓ EL MOMENTO! 🎁',
   mensaje: 'Este regalo es algo especial que el Monito preparó para ti.\n\nAhora sí, llegó el momento de descubrirlo.\n\n' +
-    'Cuando nos veamos, o cuando te lo pueda enviar, te doy tu regalo de Navidad. 🎁',
+    'Tu regalo de Navidad te lo voy a dar en persona. 🎁\n\nTe doy una pista: es verde 💚 y lo querías el año pasado.',
   boton: 'EL MONITO TIENE UNA SORPRESA PARA TI ❤️',
   final: '¡FELIZ NAVIDAD!',
-  finalTexto: 'Espero que disfrutes mucho esta sorpresa. La preparé con mucho cariño para ti. Y cuando nos veamos, o cuando te lo pueda enviar, te doy tu regalo de Navidad. 🎁',
+  finalTexto: 'Espero que disfrutes mucho esta sorpresa. La preparé con mucho cariño para ti. Tu regalo de Navidad te lo voy a dar en persona. 🎁',
+  pista: 'Te doy una pista: es verde 💚 y lo querías el año pasado.',
   firma: 'Con cariño, el Monito.'
 };
 

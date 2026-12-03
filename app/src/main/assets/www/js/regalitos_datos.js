@@ -148,6 +148,6 @@ export const REGALITOS = [
  {
   "n": 30,
   "t": "Un último mensajito",
-  "m": "Gracias por ser tú, Alejita. Me alegra tenerte en mi vida y espero que esta amistad nos regale muchísimos momentos felices.\n\n### 🎀 Una idea para organizar los regalos\n\nYo distribuiría los 30 mensajes en pequeños detalles:\n\n* 10 mensajes en regalos sorpresa.\n\n* 10 mensajes en sobres pequeños.\n\n* 5 mensajes escondidos entre los adornos navideños.\n\n* 5 mensajes especiales para abrir cuando necesite una sonrisa.\n\nMi recomendación: deja el mensaje número 30 para el último regalo. Es un cierre bonito porque expresa cuánto valoras su amistad sin presionarla ni hacer que el detalle parezca una declaración demasiado intensa.\n\nY recuerda: lo más bonito de este regalo es que Alejita pueda sentir que cada detalle fue pensado especialmente para sacarle una sonrisa. ❤️"
+  "m": "Gracias por ser tú, Alejita. Me alegra tenerte en mi vida y espero que esta amistad nos regale muchísimos momentos felices."
  }
 ];

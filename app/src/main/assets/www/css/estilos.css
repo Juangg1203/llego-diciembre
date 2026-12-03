@@ -553,3 +553,18 @@ label.btn-sec small { opacity: .75; font-weight: 600; }
 .ev-tarjeta.grado p { font-size: 15px; margin-bottom: 8px; }
 .ev-flotante { max-width: 84vw; white-space: normal; text-align: center; }
 .ev-ui:has(.exp-botones) .ev-tarjeta.grado { max-height: 48vh; }
+
+/* regalo final: sorpresa misteriosa */
+.rf-misterio { margin: 14px 0 6px; text-align: center; }
+.rf-caja-q { position: relative; display: inline-block; font-size: 84px; line-height: 1; animation: flota 2.6s ease-in-out infinite; }
+.rf-caja-q b { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: 34px; color: #fff; text-shadow: 0 2px 8px #000; }
+.rf-pista { margin: 12px auto 0; max-width: 340px; padding: 12px 16px; border-radius: 16px; background: rgba(255, 255, 255, .14); border: 1px dashed rgba(255, 220, 140, .8); font-size: 18px; line-height: 1.45; }
+@keyframes flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* carta del futuro: el texto se desplaza debajo del título, sin taparlo */
+.carta-futuro { top: calc(62px + var(--arriba)); padding-top: 12px; }
+.futuro .exp-titulo { background: linear-gradient(180deg, #151236 70%, rgba(21, 18, 54, 0)); padding-bottom: 14px; top: 0; padding-top: calc(18px + var(--arriba)); }
+
+.cupon.bloqueado { opacity: .6; filter: grayscale(.4); }
+.cupon-nuevo { margin: 8px 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 214, 120, .18); border: 1px dashed #ffd166; line-height: 1.4; }
+.regalo-final { background: radial-gradient(circle at 50% 30%, #a5142a, #4a0714 80%) !important; }

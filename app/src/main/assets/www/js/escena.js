@@ -353,11 +353,15 @@ export class Escena {
     this.arbol2.add(this.luces2);
     this.luces2.visible = false;   // empieza sin luces: las pone quien lo decora
     this.coloresLuces2 = LUCES[5].c.map(c => new THREE.Color(c));
+    this.orden2 = [...Array(this.nLuces2).keys()].sort((a, b) => azar(a + 303)() - azar(b + 303)());
+    this.rango2 = new Array(this.nLuces2); this.orden2.forEach((idx, pos) => this.rango2[idx] = pos);
+    this.fraccionMostrada2 = 0.12;
+    this.crearBolas2();
     // estrella de la punta
     const e = new THREE.Mesh(this.estrella.geometry, new THREE.MeshStandardMaterial({ color: 0xffd34d, metalness: 0.85, roughness: 0.2, emissive: 0xffb000, emissiveIntensity: 2 }));
-    e.position.y = PUNTA_Y + 0.3; this.estrella2 = e; this.arbol2.add(e);
+    e.position.y = PUNTA_Y + 0.3; e.visible = false; this.estrella2 = e; this.arbol2.add(e);
     const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_PUNTO, color: 0xffd27a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
-    h.scale.set(3, 3, 1); h.position.copy(e.position); this.arbol2.add(h);
+    h.scale.set(3, 3, 1); h.position.copy(e.position); h.visible = false; this.halo2 = h; this.arbol2.add(h);
     this.luzCalida2 = new THREE.PointLight(0xffb366, 18, 12, 2); this.luzCalida2.position.set(X2, 3, 3); this.escena.add(this.luzCalida2);
     // suelo extra y regalos del Monito
     const sombra = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), new THREE.MeshBasicMaterial({ color: 0x223355, transparent: true, opacity: 0.35, depthWrite: false }));
@@ -367,6 +371,47 @@ export class Escena {
     });
     this.adornos = { alejita: new THREE.Group(), monito: new THREE.Group() };
     this.arbol.add(this.adornos.alejita); this.arbol2.add(this.adornos.monito);
+  }
+
+  /** Las bolas del árbol del Monito: aparecen una por día, igual que en el de Alejita. */
+  crearBolas2() {
+    const reparto = [6, 5, 5, 4, 3, 2], lugares = [];
+    reparto.forEach((cant, piso) => {
+      const desfase = piso * 0.7 + 0.35;
+      for (let j = 0; j < cant; j++) {
+        const ang = desfase + j / cant * Math.PI * 2, rad = pisoR(piso) * 0.97;
+        lugares.push(new THREE.Vector3(Math.cos(ang) * rad, pisoY(piso) + 0.02, Math.sin(ang) * rad));
+      }
+    });
+    const r = azar(4041); const perm = lugares.map((_, i) => i);
+    for (let i = perm.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    const geo = new THREE.SphereGeometry(0.2, 28, 18), tapaGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.07, 10);
+    const tapaMat = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.9, roughness: 0.25 });
+    this.bolas2 = [];
+    for (let k = 0; k < TOTAL_BOLAS; k++) {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: texturaBola((k + 11) % TOTAL_BOLAS), metalness: 0.5, roughness: 0.2, envMapIntensity: 1.4 })));
+      const tapa = new THREE.Mesh(tapaGeo, tapaMat); tapa.position.y = 0.21; g.add(tapa);
+      g.position.copy(lugares[perm[k]]).add(new THREE.Vector3(0, -0.12, 0)); g.userData.base = g.position.clone();
+      g.scale.setScalar(k % 3 === 0 ? 1.15 : 1); g.visible = false;
+      this.arbol2.add(g); this.bolas2.push(g);
+    }
+  }
+  /** Coloca n bolas en el árbol del Monito (las nuevas caen con animación). */
+  ponerBolas2(n, nuevasDesde = n) {
+    if (!this.bolas2) return;
+    n = Math.max(0, Math.min(TOTAL_BOLAS, n));
+    this.bolas2.forEach((b, k) => { b.visible = k < n; b.position.copy(b.userData.base); b.scale.setScalar(k % 3 === 0 ? 1.15 : 1); });
+    let retraso = 1.0;
+    for (let k = Math.max(0, nuevasDesde); k < n; k++) {
+      const b = this.bolas2[k]; const d = retraso; retraso += 0.45;
+      b.scale.setScalar(0);
+      this.animaciones.push({ t: -d, dur: 1.1, f: (x) => {
+        const base = b.userData.base, e = x < 1 ? 1 - Math.pow(1 - x, 3) : 1;
+        b.position.set(base.x, base.y + (1 - e) * 2.5, base.z);
+        b.scale.setScalar((k % 3 === 0 ? 1.15 : 1) * Math.min(1, x * 2) * (x < 1 ? 1 + Math.sin(x * Math.PI) * 0.25 : 1));
+      } });
+    }
   }
 
   /** Pone el árbol de 'quien' ('alejita' | 'monito') como lo decoró esa persona. */
@@ -727,13 +772,19 @@ export class Escena {
     this.luces.instanceColor.needsUpdate = true;
     this.luzCalida.intensity = 6 + 14 * this.fraccionMostrada + Math.sin(t * 3) * 1.2;
     // luces del árbol del Monito
+    const meta2 = this.estrellaEncendida ? 1 : 0.12 + 0.88 * (this.bolasPuestas / TOTAL_BOLAS);
+    if (this.fraccionMostrada2 < meta2) this.fraccionMostrada2 = Math.min(meta2, this.fraccionMostrada2 + dt * 0.25); else this.fraccionMostrada2 = meta2;
+    const enc2 = Math.round(this.nLuces2 * this.fraccionMostrada2);
     for (let i = 0; i < this.nLuces2; i++) {
-      const base = this.coloresLuces2[i % this.coloresLuces2.length];
-      c.copy(base).multiplyScalar(1.4 + 1.2 * (0.5 + 0.5 * Math.sin(t * (2 + (i % 5)) + i * 1.7)));
+      if (this.rango2[i] < enc2) {
+        const base = this.coloresLuces2[i % this.coloresLuces2.length];
+        c.copy(base).multiplyScalar(1.4 + 1.2 * (0.5 + 0.5 * Math.sin(t * (2 + (i % 5)) + i * 1.7)));
+      } else c.setRGB(0.08, 0.08, 0.08);
       this.luces2.setColorAt(i, c);
     }
+    this.estrella2.visible = this.halo2.visible = !!this.estrellaEncendida;
     this.luces2.instanceColor.needsUpdate = true;
-    this.luzCalida2.intensity = 18 + Math.sin(t * 3 + 1) * 1.2;
+    this.luzCalida2.intensity = 5 + 13 * this.fraccionMostrada2 + Math.sin(t * 3 + 1) * 1.2;
     this.estrella2.rotation.y += dt * 0.8;
 
     // estrella

@@ -18,7 +18,7 @@ import { abrirRegalitos } from './regalitos.js';
 import * as nube from './nube.js';
 import { abrirConexion } from './conexion.js';
 import { abrirDecorador, cerrarDecorador, decorando, alToque as alToqueDeco, cfgGuardada } from './decorar.js';
-import { JUEGOS, abrirJuego, lineaMarcador, competencia } from './juegos.js';
+import { JUEGOS, abrirJuego, lineaMarcador, competencia, cuponesGanados } from './juegos.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -104,6 +104,7 @@ function aplicarFecha(primeraVez = false) {
     const desde = Math.min(bolasAntes, est.bolas);
     escena.ponerBolas(est.bolas, (primeraVez || cambioTemporada) ? Math.min(t.bolasVistas, est.bolas) : desde,
       () => { efectos.campana(1100 + Math.random() * 600, 0.25); });
+    escena.ponerBolas2(est.bolas, (primeraVez || cambioTemporada) ? Math.min(t.bolasVistas, est.bolas) : desde);
     if (!primeraVez && est.bolas > bolasAntes) avisar(`¡Apareció una bolita nueva! Ya van ${est.bolas} 🎄`);
     escena.ponerVelitas(esNocheDeVelitas(est));
   }
@@ -480,9 +481,10 @@ function pintarCorreo() {
   // cariño
   $('#listaCarino').innerHTML = CARINO.map(c => sobre('💛', c.titulo, 'Ábrelo cuando quieras', false)).join('');
   $$('#listaCarino .sobre-item').forEach((b, i) => b.onclick = () => { efectos.campana(880, 0.25); abrirModal(`<div class="emoji">💛</div><h2>${esc(CARINO[i].titulo)}</h2><p>${esc(N(CARINO[i].texto))}</p>`); });
-  const completo = estado().escondidos.length >= TOTAL_ESCONDIDOS;
-  $('#bloqueCupones').classList.toggle('oculto', !completo);
-  $('#listaCupones').innerHTML = completo ? htmlCupones() : '';
+  const gan = cuponesGanados();
+  $('#bloqueCupones').classList.remove('oculto');
+  $('#tituloCupones').textContent = `🎟️ Mis cupones (${gan.filter(Boolean).length} de ${CUPONES.length})`;
+  $('#listaCupones').innerHTML = htmlCupones();
   $('#listaDeseos').innerHTML = DESEOS_NAVIDAD.map(d => `<li>🎄 ${esc(N(d))}</li>`).join('');
 }
 function mostrarVistaCorreo(v) {
@@ -581,11 +583,15 @@ function configurarMas() {
 }
 
 function htmlCupones() {
-  return CUPONES.map(c => `<div class="cupon"><i>${c.emoji}</i><div><b>${esc(c.titulo)}</b><small>${esc(c.texto)}</small></div></div>`).join('');
+  const gan = cuponesGanados();
+  return CUPONES.map((c, i) => gan[i]
+    ? `<div class="cupon"><i>${c.emoji}</i><div><b>${esc(c.titulo)}</b><small>${esc(c.texto)}</small></div></div>`
+    : `<div class="cupon bloqueado"><i>🔒</i><div><b>${esc(c.titulo)}</b><small>Se gana con: ${esc(c.como)}</small></div></div>`).join('');
 }
-function mostrarCupones(festejo) {
-  abrirModal(`<div class="emoji">🏆</div><h2>${festejo ? '¡Encontraste los 5 regalos!' : 'Tus cupones'}</h2>
-    <p>${festejo ? 'Ganaste tres cupones del Monito:' : 'Cupones del Monito para ti:'}</p><div class="cupones">${htmlCupones()}</div>
+function mostrarCupones(i) {
+  const c = CUPONES[i];
+  abrirModal(`<div class="emoji">🏆</div><h2>¡Encontraste los 5 regalos!</h2>
+    <p>Ganaste un cupón del Monito:</p><div class="cupones"><div class="cupon"><i>${c.emoji}</i><div><b>${esc(c.titulo)}</b><small>${esc(c.texto)}</small></div></div></div>
     <p class="frase">Con cariño, el Monito.</p>`, 'feliz');
 }
 function encontrarEscondido(id) {
@@ -594,7 +600,7 @@ function encontrarEscondido(id) {
   if (id === 'escena' && escena) escena.cajaEscondida.visible = false;
   abrirModal(`<div class="emoji">🎁</div><h2>${nuevo ? '¡Regalo escondido!' : 'Ya lo habías encontrado'}</h2><p>${esc(N(ESCONDIDOS[id]))}</p>
     <p class="frase">Llevas ${estado().escondidos.length} de ${TOTAL_ESCONDIDOS}</p>`);
-  if (estado().escondidos.length === TOTAL_ESCONDIDOS && nuevo) setTimeout(() => { efectos.fanfarria && efectos.fanfarria(); mostrarCupones(true); pintarCorreo(); }, 1800);
+  if (estado().escondidos.length === TOTAL_ESCONDIDOS && nuevo) setTimeout(() => { efectos.fanfarria && efectos.fanfarria(); mostrarCupones(2); pintarCorreo(); }, 1800);
 }
 
 // ======================= MODO DE PRUEBA (oculto) =======================
