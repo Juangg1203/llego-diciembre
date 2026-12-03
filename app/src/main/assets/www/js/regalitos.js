@@ -5,6 +5,7 @@
 //  Cada uno se abre como una tarjeta que se desenrolla.
 // ==========================================================
 import { estado, guardar } from './estado.js';
+import { PRUEBA } from './fecha.js';
 import { REGALITOS } from './regalitos_datos.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -41,7 +42,7 @@ function celda(clase, estilo, n, contenido, extra = '') {
 export function abrirRegalitos(cont, c) {
   const raiz = document.createElement('div'); raiz.className = 'regalitos'; cont.appendChild(raiz);
 
-  function ultimoLibre() { const ab = estado().regalitos; return GRUPOS.regalos.concat(GRUPOS.sobres, GRUPOS.adornos, GRUPOS.sonrisas).every(n => ab.includes(n)); }
+  function ultimoLibre() { if (PRUEBA) return true; const ab = estado().regalitos; return GRUPOS.regalos.concat(GRUPOS.sobres, GRUPOS.adornos, GRUPOS.sonrisas).every(n => ab.includes(n)); }
 
   function pintar() {
     const ab = estado().regalitos, libre = ultimoLibre();

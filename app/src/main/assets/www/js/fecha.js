@@ -6,7 +6,7 @@
 //  del celular ni de internet.
 // ==========================================================
 
-export const PRUEBA = false;   // solo la versión de prueba la pone en true
+export const PRUEBA = true;   // VERSIÓN DE PRUEBA: todo desbloqueado   // solo la versión de prueba la pone en true
 export const ZONA = 'America/Bogota';
 const DESFASE_MS = -5 * 60 * 60 * 1000; // UTC-5
 export const TOTAL_BOLAS = 25;          // el 25 de diciembre el árbol queda completo
@@ -62,6 +62,7 @@ export function estadoTemporada(ms = ahoraMs()) {
   } else {
     temporada = p.anio; fase = 'antes';
   }
+  if (PRUEBA) { fase = 'diciembre'; bolas = TOTAL_BOLAS; estrella = true; diaDic = 31; }
   return { temporada, fase, bolas, estrella, diaDic, partes: p };
 }
 
@@ -112,11 +113,13 @@ export function inicioMomento(id, temporada) {
 }
 /** ¿Ya llegó la fecha de este momento? */
 export function momentoAbierto(id, est = estadoTemporada(), ms = ahoraMs()) {
+  if (PRUEBA) return true;
   if (est.fase === 'antes') return false;
   return ms >= inicioMomento(id, est.temporada);
 }
 /** ¿Hoy (en Colombia) es exactamente el día de este momento? */
 export function esHoy(id, est = estadoTemporada()) {
+  if (PRUEBA) return false;   // sin avisos automáticos
   const m = MOMENTOS.find(x => x.id === id), p = est.partes;
   return est.fase !== 'antes' && p.mes === m.mes && p.dia === m.dia;
 }

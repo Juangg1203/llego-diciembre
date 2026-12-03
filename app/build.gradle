@@ -8,6 +8,8 @@ android {
 
     defaultConfig {
         applicationId 'com.duban.llegodiciembre'
+        applicationIdSuffix '.prueba'
+        resValue 'string', 'app_name', '🧪 Llegó Dic. PRUEBA'
         minSdk 24
         targetSdk 34
         versionCode 23

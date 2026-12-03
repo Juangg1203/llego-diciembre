@@ -43,10 +43,11 @@ jobs:
       - name: Publicar en Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.${{ github.run_number }}
-          name: ¡Llegó Diciembre! v1.${{ github.run_number }}
+          tag_name: prueba-${{ github.run_number }}
+          name: PRUEBA (todo desbloqueado) ${{ github.run_number }}
           body: |
             Descarga **LlegoDiciembre.apk** desde el celular e instálalo.
             Si ya tenías una versión anterior, se instala encima sin perder el progreso.
           files: LlegoDiciembre.apk
-          make_latest: true
+          make_latest: false
+          prerelease: true

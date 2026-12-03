@@ -51,7 +51,7 @@ async function api(ruta, op = {}) {
   return r;
 }
 async function carpeta(col = 'fotos') {
-  if (!huella) huella = await sha('llego-diciembre|' + codigoGuardado());
+  if (!huella) huella = await sha('PRUEBA-llego-diciembre|' + codigoGuardado());
   return `/albumes/${huella}/${col}`;
 }
 
