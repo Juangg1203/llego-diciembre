@@ -225,14 +225,32 @@ export const TXT_DESPEDIDA = {
 
 export const TXT_ENERO = {
   carta: 'Querida {nombre}:\n\n' +
-    '¡Feliz Año Nuevo! Hoy empieza una página en blanco y tienes todo el derecho de llenarla con lo que te haga feliz.\n\n' +
+    '¡Feliz Año Nuevo! Hoy empieza una página en blanco y tienes todo el derecho de llenarla con lo que te haga feliz, ' +
+    'por ejemplo cortarte el pelo jajaja, aunque me gusta mucho como lo tienes. Espero que no quedes como Dora la exploradora.\n\n' +
     'Que este año te traiga nuevos comienzos, metas que se cumplen poquito a poco y sueños que dejan de ser sueños. ' +
     'Que tengas días tranquilos, conversaciones bonitas y la paciencia que a veces nos hace falta.\n\n' +
     'No olvides todo lo que lograste el año pasado. Llegaste hasta aquí con tu esfuerzo, y eso dice mucho de ti. ' +
     'Ahora te toca disfrutar el camino, equivocarte sin miedo y celebrar cada pasito.\n\n' +
     'Aquí sigo, por si necesitas hablar, desahogarte o reírte un rato.\n\n' +
     'Espero que este año no te presiones por nada y que todo fluya mucho. Que sea el mejor año, que logres muchas cositas ' +
-    'y que seas la mujer más feliz. Y espero que este año hagas muchas cosas más por contar.\n\n' +
+    'y que seas la mujer más feliz.\n\n' +
+    'Y espero que este año hagas muchas cosas más por contar, momentos inolvidables, para que me mandes audios de 20 minutos jajaja. ' +
+    'Me gusta escucharlos, la verdad; es como un pódcast.\n\n' +
+    'En fin, quiero que este año puedas seguir luchando contra eso cada día, y sé que te vas a mejorar: este año va a ser diferente. ' +
+    'A pesar de la distancia, quiero apoyarte desde acá, mandándote mucha fuerza para superar todo esto, porque sé que día a día ' +
+    'te esfuerzas por mejorar. Y quiero que sepas que, sean cuales sean las decisiones que tomes, tendrás un amigo al cual podrás ' +
+    'contarle y en el que podrás apoyarte, sea lo que sea (menos cortarte el cabello, me gustan tus rizos 🌀).\n\n' +
+    'El punto es que quiero que este año sea diferente a los demás, que empieces a disfrutar las pequeñas cosas que hay en lo que ' +
+    'haces día a día. Te escribo esto desde el corazón, lo ando escribiendo yo jajaja. Te lo digo porque de verdad quiero que mejores, ' +
+    'y haré lo posible por sacarte siempre una sonrisa, como por ejemplo con estas sorpresas, aunque quién sabe si las leas. ' +
+    'Pero sé que las hice con cariño para ti.\n\n' +
+    'Y sí, empalagan, la verdad, porque soy y no soy así: siento que tú sacas ese lado de mí, quizás porque, bueno, ya sabes por qué. ' +
+    'Creo que no hace falta decirlo jajaja.\n\n' +
+    'Quiero que este año hagas una lista de todo lo que quieras hacer y la cumplas, linda, porque mereces eso. Hay que cumplir las ' +
+    'metas del año, como ir a acampar o cositas así, para que tengas en mente lo que quieres hacer y puedas cumplirlo todo y disfrutes mucho la vida.\n\n' +
+    'Por cierto, casi se me olvida: este año debes comer más frutas que el anterior, eh. 🍓 Las frutas son ricas, ricas. ' +
+    'El picante también, aunque a mí no me guste; sé que a ti te gusta mucho. 🌶️\n\n' +
+    'En fin, espero que este año sea el mejor. ❤️\n\n' +
     '¡Que este año sea el tuyo! ✨',
   firma: 'Con cariño, el Monito.'
 };
