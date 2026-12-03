@@ -449,6 +449,8 @@ function pintarCorreo() {
   pintarNombre();
   $('#txtBienvenida').textContent = N(P().bienvenida);
   $('#txtDedicatoria').textContent = N(P().dedicatoria);
+  // El editor deja ver la carta del 24 antes de tiempo: solo el celular del Monito puede abrirlo.
+  $('#btnEditar').parentElement.classList.toggle('oculto', nube.yo() !== 'monito');
   mostrarVistaCorreo('vista');
   const vistos = tempo().momentos.vistos;
   // momentos especiales
