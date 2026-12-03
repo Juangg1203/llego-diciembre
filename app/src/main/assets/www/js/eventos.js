@@ -13,6 +13,7 @@ import { Fuegos, Confeti, crearCielo } from './particulas.js';
 import { Muneco } from './muneco.js';
 import { TXT_VELITAS, TXT_GRADO, TXT_FUTURO, TXT_REGALO, TXT_DESPEDIDA, UVAS_2027, CUPONES } from './textos.js';
 import { faltaPara } from './fecha.js';
+import { crearRamo, crearOso, crearGlobo, crearBandera, crearRosa } from './figuras.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const parrafos = s => esc(s).split(/\n+/).filter(Boolean).map(p => `<p>${p}</p>`).join('');
@@ -36,8 +37,12 @@ function casita(ancho = 2.4, alto = 1.8, colorPared = 0xf3ead8, colorPuerta = 0x
   [-ancho * 0.3, ancho * 0.3].forEach(x => {
     const v = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.05), mat(0x221a10, { e: 0xffb347, ei: 0.2 }));
     v.position.set(x, alto * 0.58, 0.81); g.add(v); ventanas.push(v);
-    const reja = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.12), mat(0x2f6b3a)); reja.position.set(x, alto * 0.58 - 0.3, 0.84); g.add(reja);
+    const reja = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.14), mat(0x2f6b3a)); reja.position.set(x, alto * 0.58 - 0.3, 0.85); g.add(reja);
+    for (let k = 0; k < 4; k++) { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat([0xff7eb6, 0xd62839, 0xff9ccb, 0xff5fa0][k], { e: 0xff4f9a, ei: 0.15 })); fl.position.set(x - 0.18 + k * 0.12, alto * 0.58 - 0.21, 0.87); g.add(fl); }
+    const marco = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.58, 0.03), mat(0xfaf3e2)); marco.position.set(x, alto * 0.58, 0.8); g.add(marco);
   });
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.7, 0.3), mat(0xb5683f, { r: 0.9 })); chim.position.set(ancho * 0.28, alto + 0.55, -0.2); g.add(chim);
+  const arco = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.08, 0.06), mat(0xfaf3e2)); arco.position.set(0, 1.0, 0.82); g.add(arco);
   g.userData.ventanas = ventanas;
   return g;
 }
@@ -66,7 +71,7 @@ function cuerdaFaroles(a, b, n, colores) {
 //  7 DE DICIEMBRE — NOCHE DE VELITAS
 // =========================================================
 export function abrirVelitas(cont, c) {
-  const m = crear3D(cont, { fondo: 0x070b22, niebla: [0x070b22, 16, 42], dist: 12.5, el: 0.62, objetivo: [0, 0.8, 0.4], autoGiro: 0.025, exposicion: 0.95, distMin: 5, distMax: 20, elMax: 1.35 });
+  const m = crear3D(cont, { fondo: 0x070b22, niebla: [0x070b22, 16, 42], dist: 18.5, el: 1.0, objetivo: [0, -1.6, 0.8], autoGiro: 0.025, exposicion: 0.95, distMin: 8, distMax: 28, elMax: 1.35 });
   const { escena } = m;
   const cielo = crearCielo(escena);
   const hemi = new THREE.HemisphereLight(0x5a6ab8, 0x2a1408, 0.3); escena.add(hemi);
@@ -96,24 +101,38 @@ export function abrirVelitas(cont, c) {
     [a, b].forEach(p => { const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, p[1], 8), mat(0x3a2a1a)); poste.position.set(p[0], p[1] / 2, p[2]); escena.add(poste); });
   });
 
-  // 24 velitas formando un corazón
+  // 24 velitas formando un corazón, cada una en su vasito de vidrio
   const N = 24, velas = [];
   const coloresCera = [0xfff6e0, 0xffd6dc, 0xd6ecff, 0xfff0b0, 0xe0ffd8];
+  const ESC = 0.27;
+  const corazon = t => [16 * Math.pow(Math.sin(t), 3) * ESC, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * ESC + 0.6];
+  // contorno de puntitos dorados que dibuja el corazón en el suelo
+  const pts = [];
+  for (let i = 0; i < 110; i++) { const [x, z] = corazon(i / 110 * Math.PI * 2); pts.push(x, 0.03, z); }
+  const geoPts = new THREE.BufferGeometry(); geoPts.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const contorno = new THREE.Points(geoPts, new THREE.PointsMaterial({ color: 0xffc66b, size: 0.16, transparent: true, opacity: 0.3, depthWrite: false, map: texPunto(), blending: THREE.AdditiveBlending }));
+  escena.add(contorno);
   for (let i = 0; i < N; i++) {
-    const t = (i / N) * Math.PI * 2;
-    const x = 16 * Math.pow(Math.sin(t), 3), y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-    const v = new THREE.Group(); v.position.set(x * 0.2, 0, -y * 0.2 + 0.6);
-    const plato = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.04, 14), mat(0xc9a14a, { m: 0.8, r: 0.3 })); plato.position.y = 0.02; v.add(plato);
-    const cera = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.38, 12), mat(coloresCera[i % coloresCera.length], { r: 0.6, e: 0xffa040, ei: 0 }));
-    cera.position.y = 0.23; v.add(cera);
-    const mecha = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 4), mat(0x222222)); mecha.position.y = 0.44; v.add(mecha);
-    const llama = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 10), new THREE.MeshBasicMaterial({ color: 0xffd27a })); llama.position.y = 0.5; llama.scale.setScalar(0.001); v.add(llama);
-    const halo = brillo(0xff9a3c, 0.6, 0); halo.position.y = 0.5; v.add(halo);
-    const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.8, 8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.4; v.add(hit);
-    v.scale.setScalar(1.35);
-    v.userData = { toque: 'vela', i, cera, llama, halo, encendida: false, aparece: 0 };
+    const [x, z] = corazon((i / N) * Math.PI * 2);
+    const v = new THREE.Group(); v.position.set(x, 0, z);
+    const plato = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.04, 16), mat(0xc9a14a, { m: 0.8, r: 0.3 })); plato.position.y = 0.02; v.add(plato);
+    const copa = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.4, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xffd0e0, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.35, emissive: 0xff9a3c, emissiveIntensity: 0, side: THREE.DoubleSide }));
+    copa.position.y = 0.24; v.add(copa);
+    const cera = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.075, 0.34, 12), mat(coloresCera[i % coloresCera.length], { r: 0.6, e: 0xffa040, ei: 0 }));
+    cera.position.y = 0.21; v.add(cera);
+    const mecha = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.06, 4), mat(0x222222)); mecha.position.y = 0.41; v.add(mecha);
+    const llama = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.15, 10), new THREE.MeshBasicMaterial({ color: 0xffd27a })); llama.position.y = 0.5; llama.scale.setScalar(0.001); v.add(llama);
+    const halo = brillo(0xff9a3c, 0.9, 0); halo.position.y = 0.5; v.add(halo);
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.9, 8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.4; v.add(hit);
+    v.scale.setScalar(1.5);
+    v.userData = { toque: 'vela', i, cera, llama, halo, copa, encendida: false, aparece: 0 };
     escena.add(v); m.tocable(v); velas.push(v);
   }
+  // en el centro del corazón: un ramo de rosas en un florero y un osito graduado
+  const florero = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.36, 0.75, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xffd0e0, roughness: 0.15, transparent: true, opacity: 0.4, side: THREE.DoubleSide }));
+  florero.position.set(0, 0.38, 0.5); escena.add(florero);
+  const ramo = crearRamo(1.15); ramo.position.set(0, 0.35, 0.5); escena.add(ramo);
+  const osito = crearOso(0.62); osito.position.set(1.35, 0, 1.25); osito.rotation.y = -0.5; escena.add(osito);
   const ch = chispas(escena, 500, 0xffc070, 0.1);
   const brillos = chispas(escena, 300, 0xfff2b0, 0.07);
   const conf = confeti3d(escena, 260);
@@ -135,6 +154,7 @@ export function abrirVelitas(cont, c) {
     contador.textContent = `${encendidas} / ${N} velitas · ${encendidas === N ? '¡todas encendidas!' : 'cada una es un deseo'}`;
     calida.intensity = 1 + 24 * p; hemi.intensity = 0.3 + 0.45 * p;
     m.renderer.toneMappingExposure = 0.9 + 0.35 * p;
+    contorno.material.opacity = 0.3 + 0.6 * p;
     faroles.forEach((f, i) => { const on = i / faroles.length < p + 0.08; f.userData.cuerpo.material.emissiveIntensity = on ? 1.4 : 0.15; f.userData.halo.material.opacity = on ? 0.7 : 0; });
     casas.forEach((k, i) => k.userData.ventanas.forEach(v => v.material.emissiveIntensity = i / casas.length < p ? 1.6 : 0.2));
   }
@@ -189,10 +209,11 @@ export function abrirVelitas(cont, c) {
       const f = facil(u.aparece) * (0.85 + 0.15 * Math.sin(t * 14 + u.i * 3) + 0.05 * Math.sin(t * 31 + u.i));
       u.llama.scale.set(f, f * (1 + 0.15 * Math.sin(t * 9 + u.i)), f); u.llama.rotation.z = Math.sin(t * 7 + u.i) * 0.08;
       u.halo.material.opacity = 0.75 * f; u.halo.scale.setScalar(0.55 + 0.1 * Math.sin(t * 11 + u.i));
-      u.cera.material.emissiveIntensity = 0.25 * f;
+      u.cera.material.emissiveIntensity = 0.25 * f; u.copa.material.emissiveIntensity = 0.5 * f;
       if (Math.random() < dt * 1.2) { const p = v.position.clone(); p.y = 0.55; brillos.emitir(p, 1, 0.15, 2); }
     });
     faroles.forEach(f => { f.rotation.z = Math.sin(t * 1.3 + f.userData.fase) * 0.06; });
+    ramo.rotation.z = Math.sin(t * 0.9) * 0.02; osito.userData.cabeza.rotation.z = Math.sin(t * 1.4) * 0.06;
     ch.actualizar(dt, -0.4); brillos.actualizar(dt, 0.15); conf.actualizar(dt, t); fuegos.actualizar(dt);
     cielo && cielo.rotation && (cielo.rotation.y += dt * 0.004);
   });
@@ -214,59 +235,72 @@ function girasol(alto = 1.2) {
   return g;
 }
 
+function rosaTallo(alto = 1.2) {
+  const g = new THREE.Group();
+  const tallo = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, alto, 6), mat(0x2f7d32)); tallo.position.y = alto / 2; g.add(tallo);
+  const hoja = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), mat(0x3a9d3f, { doble: true })); hoja.scale.set(1.5, 0.25, 0.7); hoja.position.set(0.14, alto * 0.45, 0); hoja.rotation.z = 0.5; g.add(hoja);
+  const cabeza = new THREE.Group(); cabeza.position.y = alto + 0.05; g.add(cabeza);
+  const r = crearRosa([0xff7eb6, 0xd62839, 0xff9ccb][Math.floor(Math.random() * 3)], 1.5); cabeza.add(r);
+  g.userData.cabeza = cabeza;
+  return g;
+}
+
 export function abrirGrado(cont, c) {
-  const m = crear3D(cont, { fondo: 0x1c0f2c, niebla: [0x1c0f2c, 14, 36], dist: 9.5, el: 0.28, objetivo: [0, 1.8, 0], autoGiro: 0.05, exposicion: 1.05, distMin: 5, distMax: 16 });
+  const m = crear3D(cont, { fondo: 0x1c0f2c, niebla: [0x1c0f2c, 16, 40], dist: 12, el: 0.3, objetivo: [0, 1.7, 0], autoGiro: 0.05, exposicion: 1.05, distMin: 6, distMax: 18 });
   const { escena } = m;
-  escena.add(new THREE.HemisphereLight(0xffe3c0, 0x2a1030, 0.6));
-  const foco = new THREE.SpotLight(0xffe2a8, 60, 20, 0.5, 0.5, 1.2); foco.position.set(0, 9, 3); foco.target.position.set(0, 1.5, 0); escena.add(foco, foco.target);
+  escena.add(new THREE.HemisphereLight(0xffe3c0, 0x2a1030, 0.7));
+  const foco = new THREE.SpotLight(0xffe2a8, 70, 22, 0.55, 0.5, 1.2); foco.position.set(0, 10, 4); foco.target.position.set(0, 1.5, 0); escena.add(foco, foco.target);
   const calida = new THREE.PointLight(0xffa74a, 12, 14, 1.5); calida.position.set(-3, 3, 3); escena.add(calida);
-  const rosa = new THREE.PointLight(0xff70a6, 8, 14, 1.5); rosa.position.set(3, 3, 2); escena.add(rosa);
+  const rosa = new THREE.PointLight(0xff70a6, 10, 14, 1.5); rosa.position.set(3, 3, 2); escena.add(rosa);
 
   const suelo = new THREE.Mesh(new THREE.CircleGeometry(24, 48), mat(0x2c1838, { r: 0.6, m: 0.2 })); suelo.rotation.x = -Math.PI / 2; escena.add(suelo);
-  const tarima = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.2, 0.35, 48), mat(0x7a1730, { r: 0.5 })); tarima.position.y = 0.175; escena.add(tarima);
-  const aro = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.06, 8, 64), mat(0xffd166, { m: 1, r: 0.25 })); aro.rotation.x = Math.PI / 2; aro.position.y = 0.36; escena.add(aro);
-  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.1, 24), mat(0xf6efe3, { r: 0.4 })); pedestal.position.set(0, 0.9, 0.9); escena.add(pedestal);
-
-  // birrete
-  const birrete = new THREE.Group(); birrete.userData.toque = 'birrete';
-  const negro = mat(0x15151c, { r: 0.55 });
-  const tabla = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.07, 1.7), negro); birrete.add(tabla);
-  const gorro = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.5, 28), negro); gorro.position.y = -0.27; birrete.add(gorro);
+  const tarima = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.3, 0.35, 48), mat(0x7a1730, { r: 0.5 })); tarima.position.y = 0.175; escena.add(tarima);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.06, 8, 64), mat(0xffd166, { m: 1, r: 0.25 })); aro.rotation.x = Math.PI / 2; aro.position.y = 0.36; escena.add(aro);
   const oroM = mat(0xffd166, { m: 1, r: 0.25 });
-  const boton = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), oroM); boton.position.y = 0.06; birrete.add(boton);
-  const cordon = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.85, 6), oroM); cordon.rotation.z = Math.PI / 2; cordon.position.set(0.42, 0.05, 0); birrete.add(cordon);
-  const borla = new THREE.Group(); borla.position.set(0.84, 0.03, 0); birrete.add(borla);
-  const hilo = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), oroM); hilo.position.y = -0.2; borla.add(hilo);
-  const pompon = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.32, 12), oroM); pompon.position.y = -0.5; pompon.rotation.x = Math.PI; borla.add(pompon);
-  birrete.position.set(0, 3.1, 0); birrete.rotation.x = 0.25; escena.add(birrete); m.tocable(birrete);
-  const haloBirrete = brillo(0xffd27a, 4, 0.35); haloBirrete.position.copy(birrete.position); escena.add(haloBirrete);
 
-  // diploma enrollado
+  // el oso graduado (toca el oso para lanzar su birrete)
+  const oso = crearOso(1.3); oso.position.set(-0.35, 0.35, 0.1); oso.rotation.y = 0.3; oso.userData.toque = 'oso'; escena.add(oso); m.tocable(oso);
+  const cab = oso.userData.cabeza, birr = oso.userData.birrete, base = oso.userData.baseBirrete;
+  const haloOso = brillo(0xffd27a, 4.5, 0.28); haloOso.position.set(-0.35, 2.3, 0.1); escena.add(haloOso);
+
+  // el ramo de rosas
+  const ramo = crearRamo(1.05); ramo.position.set(1.45, 0.35, 1.0); ramo.rotation.y = -0.5; ramo.userData.toque = 'ramo'; escena.add(ramo); m.tocable(ramo);
+  const haloRamo = brillo(0xff7eb6, 3.2, 0.25); haloRamo.position.set(1.45, 1.5, 1.0); escena.add(haloRamo);
+
+  // globo terráqueo y bandera: Negocios Internacionales
+  const globo = crearGlobo(1.15); globo.position.set(-2.25, 0.35, -0.5); globo.userData.toque = 'globo'; escena.add(globo); m.tocable(globo);
+  const bandera = crearBandera(1); bandera.position.set(2.35, 0.35, -0.8); bandera.userData.toque = 'bandera'; escena.add(bandera); m.tocable(bandera);
+
+  // diploma enrollado, apoyado en la tarima
   const diploma = new THREE.Group(); diploma.userData.toque = 'diploma';
   const rollo = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.2, 20), mat(0xfff6dc, { r: 0.8 })); rollo.rotation.z = Math.PI / 2; diploma.add(rollo);
-  const cinta = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 8, 24), mat(0xc1121f, { r: 0.5 })); cinta.rotation.y = Math.PI / 2; diploma.add(cinta);
-  const sello = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 16), oroM); sello.rotation.x = Math.PI / 2; sello.position.set(0, -0.05, 0.19); diploma.add(sello);
-  diploma.position.set(0, 1.62, 0.9); diploma.rotation.y = 0.3; escena.add(diploma); m.tocable(diploma);
+  const cinta = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 8, 24), mat(0xff4f9a, { r: 0.5 })); cinta.rotation.y = Math.PI / 2; diploma.add(cinta);
+  const sello = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 16), oroM); sello.rotation.x = Math.PI / 2; sello.position.set(0.3, -0.05, 0.19); diploma.add(sello);
+  diploma.position.set(-0.7, 0.55, 1.7); diploma.rotation.y = -0.35; escena.add(diploma); m.tocable(diploma);
 
-  // letrero
-  const titulo = letrero('¡LO LOGRASTE!', { w: 1024, h: 200, color: '#ffd166', sombra: '#ff9a00', fuente: 'bold 120px Georgia', ancho: 6 });
-  titulo.position.set(0, 5.1, -1.5); escena.add(titulo);
+  // letreros
+  const titulo = letrero('¡LO LOGRASTE!', { w: 1024, h: 200, color: '#ffd166', sombra: '#ff9a00', fuente: 'bold 110px Georgia', ancho: 4.4 });
+  titulo.position.set(0, 5.5, -1.5); escena.add(titulo);
+  const sub = letrero('Negocios Internacionales 🌎', { w: 1024, h: 130, color: '#ffc8e0', sombra: '#ff4f9a', fuente: 'bold 62px Georgia', ancho: 4.4 });
+  sub.position.set(0, 4.75, -1.5); escena.add(sub);
 
-  // girasoles alrededor
+  // girasoles y rosas alrededor
   const flores = [];
   for (let i = 0; i < 14; i++) {
-    const a = i / 14 * Math.PI * 2, r = 3.6 + (i % 2) * 0.5;
-    const f = girasol(1.0 + (i % 3) * 0.25); f.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    const a = i / 14 * Math.PI * 2, r = 3.9 + (i % 2) * 0.5;
+    const f = i % 3 === 1 ? rosaTallo(1.0 + (i % 3) * 0.2) : girasol(1.0 + (i % 3) * 0.25);
+    f.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
     f.lookAt(0, 0, 0); f.rotateY(Math.PI); f.rotateY(Math.PI); f.userData.toque = 'flor'; f.userData.fase = i;
     escena.add(f); m.tocable(f); flores.push(f);
   }
   // guirnalda de luces cálidas detrás
   const luces = [];
   for (let i = 0; i <= 40; i++) {
-    const t = i / 40, x = -6 + 12 * t, y = 4.2 - Math.sin(t * Math.PI) * 1.2;
-    const b = brillo([0xffd166, 0xffffff, 0xff9a3c][i % 3], 0.5, 0.9); b.position.set(x, y, -3); escena.add(b); luces.push(b);
+    const t = i / 40, x = -6 + 12 * t, y = 4.4 - Math.sin(t * Math.PI) * 1.2;
+    const b = brillo([0xffd166, 0xffffff, 0xff8ad8][i % 3], 0.5, 0.9); b.position.set(x, y, -3.2); escena.add(b); luces.push(b);
   }
-  const conf = confeti3d(escena, 380, [0xffd166, 0xfff1b8, 0xe0a400, 0xffffff, 0xffc300]);
+  const conf = confeti3d(escena, 380, [0xffd166, 0xfff1b8, 0xff7eb6, 0xffffff, 0xffc0d9]);
+  const petalos = confeti3d(escena, 120, [0xff7eb6, 0xd62839, 0xffa3c8, 0xff5fa0]);
   const ch = chispas(escena, 300, 0xffe08a, 0.12);
   const musica = c.musica('alegre');
   setTimeout(() => { conf.lluvia(260, 12, 9); c.efectos.fanfarria(); }, 400);
@@ -277,7 +311,7 @@ export function abrirGrado(cont, c) {
       <button class="btn-oro" id="gradoVer">VER MI MENSAJE ESPECIAL</button>
       <button class="btn-sec" id="gradoCelebrar">🎉 Seguir celebrando</button>
     </div>
-    <div class="exp-pie">Toca el birrete, el diploma o los girasoles</div>
+    <div class="exp-pie">Toca el osito, las rosas, el globo, el diploma o las flores</div>
     <div class="exp-botones"><button id="gradoTarjeta">💛 Mi mensaje</button><button id="gradoConfeti">🎊 Confeti</button></div>`);
   const tarjeta = ui.querySelector('#gradoMsg');
   ui.querySelector('#gradoVer').onclick = () => c.abrirOtro('futuro');
@@ -285,11 +319,23 @@ export function abrirGrado(cont, c) {
   ui.querySelector('#gradoTarjeta').onclick = () => tarjeta.classList.remove('escondida');
   ui.querySelector('#gradoConfeti').onclick = () => { conf.lanzar({ x: 0, y: 3, z: 0 }, 160, 5); c.efectos.pop(); };
 
-  let lanzando = 0;
+  function flotante(txt, mundo) {
+    const pos = m.aPantalla(mundo);
+    const d = document.createElement('div'); d.className = 'ev-flotante'; d.textContent = txt;
+    d.style.left = Math.max(90, Math.min(window.innerWidth - 90, pos.x)) + 'px'; d.style.top = pos.y + 'px';
+    ui.appendChild(d); setTimeout(() => d.remove(), 2600);
+  }
+  let lanzando = 0, giroGlobo = 0;
   m.alTocar(obj => {
     if (!obj) return;
     const tipo = obj.userData.toque;
-    if (tipo === 'birrete' && lanzando <= 0) { lanzando = 1.6; c.efectos.silbido(); setTimeout(() => { conf.lanzar({ x: 0, y: 6, z: 0 }, 140, 4); c.efectos.pop(); }, 700); }
+    if (tipo === 'oso' && lanzando <= 0) {
+      lanzando = 1.6; c.efectos.silbido(); flotante('🎓 ¡Felicitaciones, profesional!', new THREE.Vector3(-0.35, 3.2, 0.1));
+      setTimeout(() => { conf.lanzar({ x: 0, y: 6, z: 0 }, 140, 4); c.efectos.pop(); }, 700);
+    }
+    if (tipo === 'ramo') { c.efectos.campana(784, 0.3); petalos.lluvia(90, 5, 6); flotante('🌹 Un ramo de rosas para ti', new THREE.Vector3(1.45, 2.2, 1.0)); }
+    if (tipo === 'globo') { giroGlobo = 2.2; c.efectos.magia(); flotante('🌎 El mundo es tuyo', new THREE.Vector3(-2.25, 2.4, -0.5)); }
+    if (tipo === 'bandera') { c.efectos.campana(660, 0.3); flotante('🇨🇴 De Colombia para el mundo', new THREE.Vector3(2.35, 2.9, -0.8)); }
     if (tipo === 'diploma') verDiploma();
     if (tipo === 'flor') { const p = obj.userData.cabeza.getWorldPosition(new THREE.Vector3()); ch.emitir(p, 30, 1.5, 1.2); c.efectos.campana(900 + obj.userData.fase * 40, 0.25); obj.userData.giro = 1; }
   });
@@ -298,7 +344,8 @@ export function abrirGrado(cont, c) {
     const d = capa(ui, 'diploma-capa', `<div class="diploma"><div class="dip-borde">
       <div class="dip-esc">🎓</div><h3>DIPLOMA</h3><p class="dip-sub">al esfuerzo, la valentía y la constancia</p>
       <p>otorgado con muchísimo orgullo a</p><p class="dip-nombre">${esc(c.nombre)}</p>
-      <p>por demostrar que los sueños se alcanzan paso a paso, incluso cuando el camino se pone difícil.</p>
+      <p class="dip-sub">Profesional en Negocios Internacionales 🌎</p>
+      <p>por demostrar que los sueños se alcanzan paso a paso, incluso cuando el camino se pone difícil. El mundo entero es tu oficina, y siempre habrá un ramo de rosas esperándote. 🌹</p>
       <div class="dip-firmas"><span>El Monito<br><small>Fan número uno</small></span><span>18 de diciembre<br><small>Día del logro</small></span></div>
       </div></div><button class="btn-oro">Cerrar diploma</button>`);
     d.querySelector('button').onclick = () => d.remove();
@@ -307,15 +354,20 @@ export function abrirGrado(cont, c) {
   m.cadaCuadro((dt, t) => {
     if (lanzando > 0) {
       lanzando -= dt; const x = 1 - lanzando / 1.6;
-      birrete.position.y = 3.1 + Math.sin(x * Math.PI) * 3.5; birrete.rotation.y += dt * 14; birrete.rotation.x = 0.25 + Math.sin(x * Math.PI * 2) * 0.6;
-    } else { birrete.position.y = 3.1 + Math.sin(t * 1.6) * 0.15; birrete.rotation.y += dt * 0.6; birrete.rotation.x = 0.25; }
-    haloBirrete.position.copy(birrete.position); haloBirrete.material.opacity = 0.3 + Math.sin(t * 2) * 0.08;
-    borla.rotation.z = Math.sin(t * 3) * 0.25;
-    diploma.position.y = 1.62 + Math.sin(t * 2 + 1) * 0.04;
+      birr.position.y = base.y + Math.sin(x * Math.PI) * 2.6; birr.rotation.y += dt * 14; birr.rotation.x = Math.sin(x * Math.PI * 2) * 0.6;
+    } else { birr.position.y = base.y; birr.rotation.y *= 0.9; birr.rotation.x *= 0.9; }
+    cab.rotation.z = Math.sin(t * 1.3) * 0.05; cab.rotation.y = Math.sin(t * 0.7) * 0.12;
+    oso.userData.borla.rotation.z = Math.sin(t * 3) * 0.25;
+    haloOso.material.opacity = 0.25 + Math.sin(t * 2) * 0.07;
+    ramo.rotation.z = Math.sin(t * 1.1) * 0.025; haloRamo.material.opacity = 0.22 + Math.sin(t * 2.4) * 0.07;
+    giroGlobo = Math.max(0, giroGlobo - dt);
+    globo.userData.bola.rotation.y += dt * (0.35 + giroGlobo * 6);
+    bandera.userData.ondear(t);
+    diploma.position.y = 0.55 + Math.sin(t * 2 + 1) * 0.02;
     flores.forEach(f => { const u = f.userData; u.cabeza.rotation.z = Math.sin(t * 1.2 + u.fase) * 0.12; if (u.giro > 0) { u.giro -= dt; u.cabeza.rotation.z += (1 - u.giro) * 6.28; } });
     luces.forEach((b, i) => { b.material.opacity = 0.55 + 0.45 * Math.sin(t * 3 + i * 0.7); });
     if (Math.random() < dt * 0.25) conf.lluvia(40, 12, 9);
-    conf.actualizar(dt, t); ch.actualizar(dt, -0.8);
+    conf.actualizar(dt, t); petalos.actualizar(dt, t); ch.actualizar(dt, -0.8);
   });
   return () => { musica.detener(); m.limpiar(); };
 }

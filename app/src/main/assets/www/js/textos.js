@@ -150,17 +150,18 @@ export const QUIEN = 'el Monito';   // quien firma las sorpresas
 
 export const TXT_VELITAS = {
   mensaje: 'Que cada velita que enciendas represente un deseo, una ilusión y una razón para seguir sonriendo. ' +
-    'Que nunca te falten motivos para brillar, ni esperanza para alcanzar todo aquello que sueñas. ¡Feliz Noche de Velitas!',
+    'Que nunca te falten motivos para brillar, ni esperanza para alcanzar todo aquello que sueñas. Que el mundo de los negocios internacionales te abra todas sus puertas ' +
+    'y que nunca te falten rosas. 🌹 ¡Feliz Noche de Velitas!',
   deseos: [
     'Por las muchas frutas 🍓', 'Por el Winnie Pooh de nuestra amistad 🍯', 'Por el calendario del ventarrón 📅',
     'Por nuestra amistad, que dure mucho 🤝', 'Mucha salud en tu próximo año 💛', 'Que te pasen cosas bonitas siempre ✨',
     'Por el viaje a Corea 🇰🇷',
     'Por los arándanos de cada mañana 🫐', 'Por tus rizos, que siempre se vean hermosos 🌀', 'Por un pankeke con mucha miel 🥞',
     'Por los k-dramas que nos faltan por ver 📺', 'Por tus girasoles, que nunca se marchiten 🌻', 'Por tu sonrisa, que alegra cualquier día 😊',
-    'Para que no te presiones por nada y todo fluya 🍃', 'Por todo lo que vas a lograr el próximo año 🎓', 'Por las ganas de seguir, aunque cueste 💪',
+    'Para que no te presiones por nada y todo fluya 🍃', 'Por tu carrera en Negocios Internacionales: que el mundo sea tu oficina 🌎', 'Por las ganas de seguir, aunque cueste 💪',
     'Por la buena amiga que eres 🫶', 'Por mucho buñuelo y natilla esta Navidad 🍩', 'Por días tranquilos y noches de descanso 🌙',
-    'Por las conversaciones que nos hacen reír 💬', 'Por todo lo bonito que mereces 🎁', 'Por tus sueños, que se vayan cumpliendo uno a uno 🌠',
-    'Por tener siempre una razón para sonreír 🌸', 'Por que seas la mujer más feliz este año 💖'
+    'Por las conversaciones que nos hacen reír 💬', 'Por el ramo de rosas y el peluche que te esperan 🌹🧸', 'Por tus sueños, que se vayan cumpliendo uno a uno 🌠',
+    'Por tus rosas favoritas: que siempre te regalen flores 🌹', 'Por que seas la mujer más feliz este año 💖'
   ]
 };
 
@@ -168,21 +169,29 @@ export const TXT_GRADO = {
   titulo: '¡LO LOGRASTE! 🎓',
   mensaje: 'Hoy celebramos mucho más que un grado. Celebramos todo el esfuerzo, la dedicación, los sacrificios y cada momento ' +
     'en el que decidiste continuar, incluso cuando las cosas no eran fáciles.\n\n' +
-    '¡Este logro es tuyo y tienes muchísimas razones para sentirte orgullosa!'
+    'Ahora eres toda una profesional en Negocios Internacionales: el mundo entero es tu oficina. 🌎\n\n' +
+    '¡Este logro es tuyo y tienes muchísimas razones para sentirte orgullosa!\n\n' +
+    'Y como sé que te encantan las rosas, el Monito te tiene un ramo de rosas 🌹 y un peluche graduado 🧸 para celebrar contigo.'
 };
 
 export const TXT_FUTURO = {
-  carta: 'Quiero que sepas lo orgullosa que debes sentirte de ti misma.\n\n' +
+  carta: 'Quiero que sepas lo orgullosa que debes sentirte de ti misma, y lo orgulloso que también me siento yo de verte graduando. ' +
+    'No sé qué día es, quizás el 18 o el 19, aún no estoy seguro. Pero ¿sabes de qué sí estoy seguro? De que mereces muchísimo ese título, ' +
+    'de que, con lo que te conozco, has luchado mucho por obtenerlo, y de que esto apenas va a ser un pequeño paso para todo lo que vas a lograr. ' +
+    'Confío mucho en ti y en tus capacidades: eres alguien muy inteligente, no lo dudes, casi una nerd jajaja.\n\n' +
     'Después de tanto esfuerzo, de tantas cosas que tuviste que aguantar, incluso a esa abuela que seguramente también puso su granito ' +
-    'de arena para hacerte más fuerte jajaja, hoy puedes mirar atrás y darte cuenta de todo lo que has conseguido.\n\n' +
-    'Este grado no es solamente un diploma. Es la prueba de que cuando te propones algo y perseveras, eres capaz de alcanzar grandes cosas.\n\n' +
-    'Espero de corazón que llegues a ser alguien muy importante, pero sobre todo, que llegues a ser alguien feliz haciendo lo que realmente te gusta.\n\n' +
+    'de arena para hacerte más fuerte, aunque te sacó más canas de las que ella tiene jajaja, es broma, hoy puedes mirar atrás y darte cuenta de todo lo que has conseguido.\n\n' +
+    'Este grado no es solamente un diploma. Es la prueba de que cuando te propones algo y perseveras, eres capaz de alcanzar grandes cosas. ' +
+    'Y tú elegiste Negocios Internacionales: un mundo entero de oportunidades, países, culturas y sueños por recorrer. 🌎\n\n' +
+    'Espero de mucho corazón que puedas lograr muchas cosas. Como amigo, te lo deseo muchísimo, muchísimo. ' +
+    'Quizás ese día no te escriba un mensajito, sino que lo leas por acá, para que sepas lo que realmente pienso y siento, ' +
+    'porque lo estoy escribiendo en una madrugada pensando en ti. Ahora mismo solo sé que pienso en ti y que me preocupo por ti.\n\n' +
     'No te presiones por tener que decidir inmediatamente qué camino tomar. No tienes que tener toda tu vida resuelta ahora mismo. ' +
     'Date la oportunidad de explorar, equivocarte, aprender y descubrir qué es lo que verdaderamente te apasiona.\n\n' +
-    'No elijas un camino solamente porque otros esperan algo de ti. Escoge aquello que te nazca del corazón, que te haga ilusión ' +
-    'y que te permita levantarte cada día con ganas de seguir creciendo.\n\n' +
+    'Espero que puedas dedicarte a algo que te apasione dentro del mundo de los negocios, y no a lo que los demás te recomienden. ' +
+    'Escoge aquello que te nazca del corazón, que te haga ilusión y que te permita levantarte cada día con ganas de seguir creciendo.\n\n' +
     'Confía en tus capacidades, disfruta cada etapa y nunca pienses que vas tarde. Cada persona tiene su propio tiempo y su propia historia.\n\n' +
-    'Que este logro sea solamente el comienzo de muchas cosas bonitas que todavía te esperan.\n\n' +
+    'Ah, y como a ti te encantan las rosas, te tengo un ramo de rosas 🌹 y un peluche graduado 🧸 para cuando nos veamos, para que tengas algo con qué acordarte de este día.\n\n' +
     '¡Felicitaciones por tu grado! Te mereces todo lo bueno que está por venir. ❤️',
   final: 'Y recuerda: lo mejor de tu historia todavía está por escribirse.'
 };

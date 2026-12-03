@@ -544,3 +544,12 @@ label.btn-sec small { opacity: .75; font-weight: 600; }
 .uvas { background: linear-gradient(180deg, #1a2468, #0c1234) !important; border: 2px solid var(--oro) !important; z-index: 6; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
 
 .vista-arboles .decorar { padding: 8px 18px; font-size: 14px; background: linear-gradient(180deg, #ffd166, #e0a400); color: #4a2400; border-color: #fff; box-shadow: 0 4px 14px rgba(255, 209, 102, .5); }
+
+/* título de la carta del futuro: que no lo tape el botón de cerrar */
+.futuro .exp-titulo { font-size: 20px; padding: 0 70px; }
+/* tarjeta del grado más compacta para que se vea el oso y las rosas */
+.ev-tarjeta.grado { max-height: 46vh; }
+.ev-tarjeta.grado h2 { font-size: 22px; margin-bottom: 6px; }
+.ev-tarjeta.grado p { font-size: 15px; margin-bottom: 8px; }
+.ev-flotante { max-width: 84vw; white-space: normal; text-align: center; }
+.ev-ui:has(.exp-botones) .ev-tarjeta.grado { max-height: 48vh; }
